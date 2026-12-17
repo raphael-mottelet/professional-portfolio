@@ -10,7 +10,7 @@
   background: rgba(255, 255, 255, 0.55);
   backdrop-filter: blur(8px);
   z-index: 1000;
-  transition: left 0.8s ease 0.4s;
+  transition: left 0.7s ease 0.25s;
 }
 
 .navbar.hidden {
@@ -18,11 +18,11 @@
 }
 
 .navbar.visible {
-  left: 221px;
+  left: calc(var(--panel-width) + 1px); /* Fin espace voulu entre la barre et le panneau */
 }
 
 .navbar-item {
-  margin-right: 80px;
+  margin-right: 40px;
 }
 
 .logo a,
@@ -31,6 +31,36 @@
   color: black;
   font-family:Verdana, Geneva, Tahoma, sans-serif;
   font-size: 20px;
+}
+
+.logo a {
+  position: relative;
+  display: block;
+}
+
+/* Même info-bulle que les boutons voisins (toggleButton.css), sous le logo. */
+.logo .tooltip {
+  top: 100%;
+  padding: 0;
+  font-family: inherit;
+  font-size: 16px;
+}
+
+.logo a:hover .tooltip,
+.logo a:focus-visible .tooltip {
+  visibility: visible;
+  opacity: 1;
+}
+
+.logo-image {
+  display: block;
+  width: 48px;
+  height: 48px;
+  transition: transform 0.3s ease;
+}
+
+.logo a:hover .logo-image {
+  transform: scale(1.08);
 }
 
 .home a:hover {
@@ -47,6 +77,10 @@
   font-size: 16px;
 }
 
+
+.search {
+  transition: opacity 0.3s ease, visibility 0.3s;
+}
 
 .search input:focus {
   outline: none;
@@ -80,7 +114,7 @@
     height: 13%;
   }
   .navbar.visible {
-    left: 191px;
+    left: calc(var(--panel-width) + 1px); /* Fin espace voulu entre la barre et le panneau */
   }
   .navbar-item {
     margin-right: 20px;
@@ -95,11 +129,45 @@
   
 }
 
+/* Petite tablette : recherche plus courte, pour laisser la place aux icônes. */
+@media only screen and (max-width: 900px) {
+  .search input {
+    width: 160px;
+  }
+}
+
 @media only screen and (max-width: 750px) {
   .navbar {
-    height: 8%;
-    padding: 10px 30px;
+    /* Barre fine : elle laisse la place au contenu. */
+    height: 52px;
+    box-sizing: border-box;
+    padding: 0 14px;
 
+  }
+  .navbar-item {
+    margin-right: 11px;
+  }
+  .logo-image {
+    width: 38px;
+    height: 38px;
+  }
+  /* Sans panneau, la barre se fait plus discrète. */
+  .navbar.hidden {
+    background: rgba(255, 255, 255, 0.35);
+    backdrop-filter: blur(6px);
+  }
+  .search input {
+    height: 32px;
+  }
+  /* Barre seule sur téléphone : les icônes prennent la place de la recherche. */
+  .navbar.hidden .search {
+    opacity: 0;
+    visibility: hidden;
+  }
+  .navbar-item.search {
+    margin-right: 0;
+    min-width: 0;
+    flex: 1;
   }
   .navbar.visible {
     left: 0px;
@@ -116,8 +184,9 @@
     border: 1px solid #4b4a4a63;
     border-radius: 20px;
     width: 100%;
+    box-sizing: border-box;
     background-color: transparent;
     transition: all 0.3s ease;
-    font-size: 14px;
+    font-size: 16px; /* En dessous, l'iPhone zoome sur la page */
   }
 }

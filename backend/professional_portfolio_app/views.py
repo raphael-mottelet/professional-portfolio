@@ -1,20 +1,10 @@
-import sys
-sys.path.append('..')
-
-from django.shortcuts import render
-from rest_framework import viewsets
-
-
 from rest_framework.generics import ListAPIView, RetrieveAPIView, CreateAPIView, UpdateAPIView, DestroyAPIView
-from rest_framework.response import Response
-from rest_framework.decorators import action
-
 
 from .models import Education, Experience, Project, SocialLink, Presentation
 from .serializers import ExperienceSerializer, EducationSerializer, SocialLinkSerializer, ProjectSerializer, PresentationSerializer
 
 class ListPresentationView(ListAPIView):
-    queryset = Presentation.objects.all()
+    queryset = Presentation.objects.prefetch_related('photos')
     serializer_class = PresentationSerializer
 
 class CreatePresentationView(CreateAPIView):
@@ -80,7 +70,7 @@ class EducationDetails(RetrieveAPIView):
 
 
 class ListProjectView(ListAPIView):
-    queryset = Project.objects.all()
+    queryset = Project.objects.prefetch_related('technologies', 'gallery')
     serializer_class = ProjectSerializer
     
 class CreateProjectView(CreateAPIView):

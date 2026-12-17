@@ -1,0 +1,94 @@
+# Lancement local : front, backend et PostgreSQL. Voir README.md.
+# Messages des conteneurs : 3 fichiers de 10 Mo au plus. Quand le dernier est plein, Docker supprime le plus ancien.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  db:
+    build: .
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?à renseigner dans .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?à renseigner dans .env}
+      POSTGRES_DB: ${POSTGRES_DB:?à renseigner dans .env}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:5433:5432"
+    networks:
+      - backend
+    restart: unless-stopped
+    logging: *logging
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  backend:
+    build: ./backend
+    # Arrête proprement le modèle avec l'application
+    init: true
+    env_file:
+      - ./.env
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_PORT: "5432"
+      # LFM3 tourne dans ce conteneur, à côté de l'application (manage.py run_llm)
+      LLM_URL: http://127.0.0.1:8081
+      # Le site transmet à Django l'adresse du visiteur
+      TRUSTED_PROXIES: "1"
+    volumes:
+      - ./backend/media:/app/media
+      - ./backend/translation_models:/app/translation_models
+      - ./backend/llm_models:/app/llm_models
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - backend
+      - frontend
+    restart: unless-stopped
+    logging: *logging
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health/', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+      start_interval: 2s
+
+  frontend:
+    build: ./frontend
+    environment:
+      # Django vu depuis ce conteneur. Le navigateur, lui, ne parle qu'au site.
+      BACKEND_URL: http://backend:8000
+      SITE_ORIGIN: http://localhost:3000
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - frontend
+    restart: unless-stopped
+    logging: *logging
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/robots.txt').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+      start_interval: 2s
+
+volumes:
+  postgres_data:
+
+networks:
+  backend:
+  frontend:

@@ -3,10 +3,13 @@
 import os
 import sys
 
+from backend.local_env import load_local_env
+
 
 def main():
     """Run administrative tasks."""
     os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'backend.settings')
+    load_local_env(sys.argv[1] if len(sys.argv) > 1 else '')
     try:
         from django.core.management import execute_from_command_line
     except ImportError as exc:

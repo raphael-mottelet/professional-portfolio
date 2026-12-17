@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import './pages-style/lateral_panel.css';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faSchool, faBriefcase, faProjectDiagram, faUsers, faBook, faRobot } from '@fortawesome/free-solid-svg-icons';
-import { Link, useLocation } from 'react-router-dom';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { useLanguage } from '../../lib/language';
 
 const sections = ['presentation', 'experience', 'formation', 'projets', 'social'];
 
@@ -17,7 +18,8 @@ const sectionIcons = {
 const LateralPanel = ({ isVisible, activeColor }) => {
   const [activeSection, setActiveSection] = useState('');
   const [visibleText, setVisibleText] = useState(null);
-  const location = useLocation();
+  const { t } = useLanguage();
+  const pathname = usePathname();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -34,50 +36,64 @@ const LateralPanel = ({ isVisible, activeColor }) => {
       setActiveSection(currentSection);
     };
 
-    if (location.pathname === '/') {
+    if (pathname === '/') {
       window.addEventListener('scroll', handleScroll);
       return () => window.removeEventListener('scroll', handleScroll);
     }
-  }, [location]);
+  }, [pathname]);
 
   const toggleTextVisibility = (index) => {
     setVisibleText(visibleText === index ? null : index);
   };
 
+  // Le fond du panneau glisse, et les mêmes boutons se déplacent entre la barre du haut et le panneau.
+  // --i est leur rang : il sert au CSS à calculer leur position dans les deux dispositions.
   return (
-    <div className={`lateral-panel ${!isVisible ? 'hidden' : 'visible'}`}>
+    <>
+      <div className={`lateral-panel ${!isVisible ? 'hidden' : 'visible'}`}></div>
       <div className={`panel-item-container ${!isVisible ? 'hidden' : 'visible'}`}>
-      {sections.map((section, index) => (
-        <Link key={section} to={`/${section === 'presentation' ? '' : `#${section}`}`}>
+        {sections.map((section, index) => {
+          const label = t.nav[section];
+          return (
+            <Link key={section} href={`/${section === 'presentation' ? '' : `#${section}`}`} scroll={false}>
+              <button
+                className={`panel-item ${activeSection === section ? 'active' : ''}`}
+                style={{ '--i': index }}
+                title={isVisible ? undefined : label}
+                aria-label={label}
+                onClick={(e) => {
+                  if (pathname !== '/') {
+                    e.preventDefault();
+                    window.location.href = `/#${section}`;
+                  } else {
+                    document.getElementById(section).scrollIntoView({ behavior: 'smooth' });
+                  }
+                  toggleTextVisibility(index);
+                }}
+              >
+                <FontAwesomeIcon icon={sectionIcons[section]} className="icon" />
+                <span className={`text ${visibleText === index ? 'visible' : 'hidden'}`}>{label}</span>
+                {activeSection === section && (
+                  <span className="dot"></span>
+                )}
+              </button>
+            </Link>
+          );
+        })}
+        <Link href="/agent">
           <button
-            className={`panel-item ${activeSection === section ? 'active' : ''}`}
-            onClick={() => {
-              if (location.pathname !== '/') {
-                window.location.href = `/#${section}`;
-              } else {
-                document.getElementById(section).scrollIntoView({ behavior: 'smooth' });
-              }
-              toggleTextVisibility(index);
-            }}
+            className="panel-item agent"
+            style={{ '--i': sections.length }}
+            title={isVisible ? undefined : t.nav.agent}
+            aria-label={t.nav.agent}
+            onClick={() => toggleTextVisibility(sections.length)}
           >
-            <FontAwesomeIcon icon={sectionIcons[section]} className="icon" />
-            <span className={`text ${visibleText === index ? 'visible' : 'hidden'}`}>
-              {section.charAt(0).toUpperCase() + section.slice(1)}
-            </span>
-            {activeSection === section && (
-              <span className="dot"></span>
-            )}
+            <FontAwesomeIcon icon={faRobot} className="icon" />
+            <span className={`text ${visibleText === sections.length ? 'visible' : 'hidden'}`}>{t.nav.agent}</span>
           </button>
         </Link>
-      ))}
-      <Link to="/agent">
-        <button className="panel-item agent" onClick={() => toggleTextVisibility(sections.length)}>
-          <FontAwesomeIcon icon={faRobot} className="icon" />
-          <span className={`text ${visibleText === sections.length ? 'visible' : 'hidden'}`}>Agent</span>
-        </button>
-      </Link>
       </div>
-    </div>
+    </>
   );
 };
 

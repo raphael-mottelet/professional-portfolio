@@ -1,0 +1,69 @@
+.captcha {
+  margin: auto;
+  width: min(380px, calc(100vw - 2rem));
+  box-sizing: border-box;
+  padding: 1.25rem;
+  border: 1px solid #ccc;
+  border-radius: 15px;
+  background-color: #eaeaea;
+  color: rgb(39, 39, 39);
+  font-family: Verdana, Geneva, Tahoma, sans-serif;
+  font-size: 14px;
+  font-weight: lighter;
+}
+
+.captcha::backdrop {
+  background-color: rgba(0, 0, 0, 0.45);
+}
+
+.captcha p {
+  margin: 0 0 1rem;
+  line-height: 1.5;
+}
+
+.captcha .captcha-title {
+  font-size: 20px;
+  margin-bottom: 0.5rem;
+}
+
+.captcha-check {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem;
+  border-radius: 15px;
+  background-color: #ffffff;
+  cursor: pointer;
+}
+
+.captcha-check input {
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: #007bff;
+  cursor: inherit;
+}
+
+.captcha .captcha-state {
+  min-height: 1.5em;
+  margin: 0.75rem 0;
+}
+
+.captcha button {
+  padding: 0.5rem 1rem;
+  border: none;
+  border-radius: 15px;
+  background-color: #ffffff;
+  color: rgb(70, 70, 70);
+  cursor: pointer;
+}
+
+/* Champ et lien destinés aux robots, hors de l'écran. */
+.captcha-website,
+.trap-link {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}

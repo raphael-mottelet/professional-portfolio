@@ -1,0 +1,54 @@
+import { headers } from 'next/headers';
+import { config } from '@fortawesome/fontawesome-svg-core';
+import '@fortawesome/fontawesome-svg-core/styles.css';
+import { LanguageProvider } from '../lib/language';
+import { loadContent } from '../lib/server/backend';
+import SiteContent from '../components/site-content';
+import Captcha from '../components/popup/captcha';
+import Visits from '../components/visits';
+
+// Styles globaux, dans le même ordre que l'ancien front : certaines classes se surchargent.
+import '../components/pages/pages-style/navbar.css';
+import '../components/pages/pages-style/search.css';
+import '../components/pages/buttons/toggle_button/toggleButton.css';
+import '../components/pages/buttons/language_button/languageButton.css';
+import '../components/pages/pages-style/lateral_panel.css';
+import '../components/pages/pages-style/homepage.css';
+import '../components/pages/Cards/cards-css/experience-card.css';
+import '../components/pages/Cards/cards-css/presentation.css';
+import '../components/pages/Cards/Timelines/education-timeline/timeline.css';
+import '../components/pages/Cards/cards-css/project-card.css';
+import '../components/pages/Cards/cards-css/social-card.css';
+import '../components/pages/pages-style/project-page.css';
+import '../components/pages/pages-style/footer.css';
+import '../components/pages/pages-style/agent.css';
+import '../components/popup/captcha.css';
+
+config.autoAddCss = false;
+
+export const metadata = {
+  title: 'mottelet.dev',
+  description: 'Bienvenue sur mon portfolio et CV numérique',
+  manifest: '/manifest.json',
+  icons: { icon: '/favicon.ico', apple: '/logo192.png' },
+};
+
+export const viewport = { themeColor: '#000000' };
+
+export default async function RootLayout({ children }) {
+  const content = await loadContent(await headers());
+
+  return (
+    <html lang="fr">
+      <body>
+        <noscript>You need to enable JavaScript to run this app.</noscript>
+        <SiteContent content={content} />
+        <LanguageProvider>
+          {children}
+          <Captcha />
+        </LanguageProvider>
+        <Visits />
+      </body>
+    </html>
+  );
+}
