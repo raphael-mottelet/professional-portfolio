@@ -1,7 +1,10 @@
-import React, { useEffect, useRef, useState } from 'react';
-import './cards-css/presentation.css';
+'use client';
 
-const PresentationCard = ({ data }) => {
+import React, { useEffect, useRef, useState } from 'react';
+import PresentationBackground from './PresentationBackground';
+import { toImageUrl } from '../../../lib/image-url';
+
+const PresentationCard = ({ data, onTone }) => {
   const descriptionRef = useRef(null);
   const [isVisible, setIsVisible] = useState(false);
 
@@ -17,34 +20,63 @@ const PresentationCard = ({ data }) => {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  let imageUrl = data.image;
-  if (imageUrl.startsWith('http://')) {
-    imageUrl = imageUrl.replace('http://', 'https://');
-  }
+  const imageUrl = toImageUrl(data.image);
 
   const lines = data.description.split('\n');
+  const title = <p className="presentation-card-title">{data.title}</p>;
+
+  const identity = (
+    <div className='personnal-presentation-container'>
+      <img src={imageUrl} className="presentation-card-image" alt="Presentation" />
+      <div className="personnal-presentation-paragraph">
+        <p className="personnal-presentation-text">{data.firstname}</p>
+        <p className="personnal-presentation-text">{data.name}</p>
+        <p className="personnal-presentation-text">{data.age}</p>
+        <p className="personnal-presentation-text-job">{data.job}</p>
+      </div>
+    </div>
+  );
+
+  const description = (
+    <div
+      className={`presentation-card-description ${isVisible ? 'fade-in' : ''}`}
+      ref={descriptionRef}
+    >
+      {lines.map((line, index) => (
+        <p key={index} className="typing-animation">{line}</p>
+      ))}
+    </div>
+  );
+
+  // Avec des photos, elles deviennent le fond de l'écran et le contenu défile par-dessus.
+  if (data.photos?.length) {
+    // Si la première photo a un plan moyen découpé, le titre s'affiche derrière lui.
+    const titleBehind = Boolean(data.photos[0].cutout_middle);
+    return (
+      <PresentationBackground photos={data.photos} title={titleBehind ? title : null} onTone={onTone}>
+        <div className="presentation-step opening">
+          <div className="presentation-stage">
+            <div className={`presentation-hero ${titleBehind ? 'hint-only' : ''}`}>
+              {!titleBehind && title}
+              <span className="presentation-hint" aria-hidden="true"></span>
+            </div>
+          </div>
+        </div>
+        <div className="presentation-step">
+          <div className="presentation-stage">
+            <div className="presentation-card with-photos">{identity}</div>
+          </div>
+        </div>
+        <div className="presentation-text">{description}</div>
+      </PresentationBackground>
+    );
+  }
+
   return (
     <div className='presentation-card'>
-      <p className="presentation-card-title">{data.title}</p>
-
-      <div className='personnal-presentation-container'>
-        <img src={imageUrl} className="presentation-card-image" alt="Presentation" />
-        <div className="personnal-presentation-paragraph">
-          <p className="personnal-presentation-text">{data.firstname}</p>
-          <p className="personnal-presentation-text">{data.name}</p>
-          <p className="personnal-presentation-text">{data.age}</p>
-          <p className="personnal-presentation-text-job">{data.job}</p>
-        </div>
-      </div>
-
-      <div
-        className={`presentation-card-description ${isVisible ? 'fade-in' : ''}`}
-        ref={descriptionRef}
-      >
-        {lines.map((line, index) => (
-          <p key={index} className="typing-animation">{line}</p>
-        ))}
-      </div>
+      {title}
+      {identity}
+      {description}
     </div>
   );
 };
