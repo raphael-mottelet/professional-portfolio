@@ -1,0 +1,3 @@
+# Images et sauvegardes à envoyer : jamais dans Git
+*
+!.gitignore

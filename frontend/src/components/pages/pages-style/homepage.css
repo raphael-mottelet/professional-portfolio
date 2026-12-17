@@ -3,10 +3,15 @@
   color: #333;
   transition: background-color 0.5s ease-in-out;
   overflow: hidden;
+  /* Coupe aussi ce qui dépasse, mais laisse les étapes de la présentation rester fixes au défilement. */
+  overflow: clip;
+  display: flow-root;
+  /* Garde le fond animé entre la couleur de la page et le contenu. */
+  isolation: isolate;
 }
 
 .content-container {
-  margin-left: 221px;
+  margin-left: calc(var(--panel-width) + 1px);
   transition: margin-left 0.5s ease;
 }
 
@@ -38,7 +43,7 @@
 
 @media only screen and (max-width: 1300px) {
   .content-container {
-    margin-left: 170px;
+    margin-left: calc(var(--panel-width) + 1px);
   }
 
   .section-container h1 {
@@ -79,4 +84,30 @@
     color: black;
   }
   
+}
+
+/* --nav va de 0 (caché) à 1 (en place) pendant les premiers défilements de l'accueil. */
+.with-nav-reveal {
+  --nav: 0;
+}
+
+/* Navigation au clavier : la barre et le panneau sont toujours accessibles. */
+.with-nav-reveal:has(.navbar :focus-visible, .panel-item:focus-visible) {
+  --nav: 1 !important;
+}
+
+.with-nav-reveal .navbar {
+  translate: 0 calc((var(--nav) - 1) * 130%);
+}
+
+.with-nav-reveal .lateral-panel {
+  translate: calc((var(--nav) - 1) * 130%) 0;
+}
+
+.with-nav-reveal .panel-item-container.visible {
+  translate: calc((var(--nav) - 1) * 260px) 0;
+}
+
+.with-nav-reveal .panel-item-container.hidden {
+  translate: 0 calc((var(--nav) - 1) * 160px);
 }

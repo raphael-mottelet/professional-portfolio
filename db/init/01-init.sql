@@ -1,0 +1,3 @@
+-- Joué au premier démarrage de PostgreSQL, quand le volume est vide.
+-- Les tables sont créées par les migrations Django, pas ici.
+-- Ajouter ici les réglages propres à la base (extensions, rôles...).

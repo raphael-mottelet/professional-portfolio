@@ -21,3 +21,7 @@ __pycache__/
 
 # Environnement virtuel (si utilisé)
 venv/
+
+# Configuration locale (secrets)
+/.env
+.env
