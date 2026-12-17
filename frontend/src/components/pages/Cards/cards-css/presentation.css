@@ -190,3 +190,217 @@
     font-weight: bold;
   }
 }
+
+/* Fond d'écran animé au défilement : la présentation occupe tout l'écran. */
+.section-container.with-background {
+  display: block;
+  margin-top: 0;
+  padding: 0;
+}
+
+.section-container.with-background h1 {
+  display: none;
+}
+
+.section-container.with-background .card-container {
+  display: block;
+  width: 100%;
+  margin: 0;
+}
+
+/* Derrière le contenu, la barre et le panneau, qui le laissent deviner par transparence. */
+.presentation-background {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+
+.presentation-background.ready {
+  opacity: 1;
+}
+
+.presentation-photo {
+  position: absolute;
+  inset: 0;
+}
+
+/* La photo remplit l'écran ; ses découpes s'y superposent exactement. */
+.presentation-plane {
+  position: absolute;
+  max-width: none;
+  object-fit: cover;
+  will-change: transform;
+  mask-size: cover;
+  -webkit-mask-size: cover;
+  mask-repeat: no-repeat;
+  -webkit-mask-repeat: no-repeat;
+}
+
+/* Titre placé dans le ciel, entre le fond et le plan moyen de la photo. */
+.presentation-back-title {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 17vh;
+  padding: 0 20px;
+  will-change: transform;
+}
+
+.presentation-track {
+  --panel-offset: var(--panel-width);
+}
+
+/* Une étape reste à l'écran le temps de son défilement. */
+.presentation-step {
+  height: calc(100vh + 70vh * var(--length));
+}
+
+.presentation-stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  box-sizing: border-box;
+  padding: 10vh 20px 20px;
+}
+
+/* Au tout début, sans panneau, le titre est centré sur l'écran entier. */
+.presentation-step.opening .presentation-stage {
+  padding: 0 20px;
+  translate: calc((var(--nav, 1) - 1) * var(--panel-offset) / 2) 0;
+}
+
+/* Le fond occupe tout l'écran : son titre suit l'arrivée du panneau dans l'autre sens. */
+.presentation-back-title .presentation-hero {
+  translate: calc(var(--nav, 1) * var(--panel-offset) / 2) 0;
+}
+
+/* Sans titre, l'invitation à défiler se place en bas de l'écran. */
+.presentation-hero.hint-only {
+  align-self: flex-end;
+  margin-bottom: 6vh;
+}
+
+.shift-left .presentation-track {
+  --panel-offset: 0px;
+}
+
+.presentation-hero {
+  text-align: center;
+  color: white;
+}
+
+.presentation-hero .presentation-card-title {
+  margin: 0;
+  color: white;
+  font-size: clamp(1.6rem, 4.6vw, 4.5rem);
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  text-shadow: 0 2px 30px rgba(0, 0, 0, 0.55), 0 1px 4px rgba(0, 0, 0, 0.45);
+}
+
+/* Petit trait qui descend : il invite à défiler. */
+.presentation-hint {
+  display: block;
+  width: 2px;
+  height: 70px;
+  margin: 50px auto 0;
+  background: linear-gradient(white, white) no-repeat 0 0 / 100% 40%, rgba(255, 255, 255, 0.35);
+  box-shadow: 0 0 8px rgba(0, 0, 0, 0.35);
+  animation: scrollHint 1.8s ease-in-out infinite;
+}
+
+@keyframes scrollHint {
+  0% {
+    background-position: 0 -40%, 0 0;
+  }
+  100% {
+    background-position: 0 170%, 0 0;
+  }
+}
+
+/* Verre dépoli, comme la barre et le panneau : le texte reste lisible sur n'importe quelle photo. */
+.presentation-card.with-photos,
+.presentation-text .presentation-card-description {
+  background: rgba(255, 255, 255, 0.6);
+  backdrop-filter: blur(10px);
+  border-radius: 20px;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.25);
+  box-sizing: border-box;
+}
+
+.presentation-card.with-photos {
+  margin: 0;
+  padding: 30px 40px;
+  max-width: 900px;
+}
+
+.presentation-card.with-photos .presentation-card-image {
+  margin-bottom: 0;
+}
+
+.presentation-card.with-photos .personnal-presentation-paragraph {
+  margin-bottom: 0;
+}
+
+/* Le texte défile normalement, puis laisse la dernière photo s'ouvrir seule. */
+.presentation-text {
+  padding: 10vh 20px 110vh;
+}
+
+.presentation-text .presentation-card-description {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 20px 50px;
+}
+
+@media only screen and (max-width: 750px) {
+  .content-container:not(.shift-left) .presentation-track {
+    --panel-offset: 50px;
+  }
+
+  /* Le contenu occupe déjà toute la largeur : seul le titre du fond s'écarte de la pastille. */
+  .presentation-step.opening .presentation-stage {
+    translate: none;
+  }
+
+  .presentation-back-title .presentation-hero {
+    max-width: 260px;
+    margin: 0 auto;
+  }
+
+  .presentation-card.with-photos {
+    transform: none;
+    padding: 20px;
+  }
+
+  .presentation-text .presentation-card-description {
+    padding: 10px 20px;
+  }
+
+  /* Place de la pastille d'icônes quand le panneau est ouvert. */
+  .presentation-step:not(.opening) .presentation-stage,
+  .presentation-text {
+    padding-left: 70px;
+    padding-right: 10px;
+    transition: padding 0.5s ease;
+  }
+
+  .shift-left .presentation-step:not(.opening) .presentation-stage,
+  .shift-left .presentation-text {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .presentation-hint {
+    animation: none;
+  }
+}

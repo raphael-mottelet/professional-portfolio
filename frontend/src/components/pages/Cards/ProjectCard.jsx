@@ -1,31 +1,43 @@
 import React from 'react';
-import { motion } from 'framer-motion';
+import { useLanguage } from '../../../lib/language';
 import { FaGithub } from 'react-icons/fa';
-import './cards-css/project-card.css';
+import { getImages, getProjectPath, getTechs } from '../../../lib/projects';
+import TechTags from './TechTags';
 
 const ProjectCard = ({ data }) => {
-  // Forcer l'URL de l'image à utiliser HTTPS
-  let imageUrl = data.imageSrc;
-  if (imageUrl && imageUrl.startsWith('http://')) {
-    imageUrl = imageUrl.replace('http://', 'https://');
-  }
+  const { t } = useLanguage();
+  const imageUrl = getImages(data)[0]?.url;
+
+  const handleOpen = (e) => {
+    // Ctrl, Maj ou clic du milieu : le navigateur ouvre un nouvel onglet, comme pour tout lien.
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    // La page du projet s'ouvre par-dessus celle-ci (project-overlay.jsx), qui garde ainsi sa position.
+    window.history.pushState(null, '', getProjectPath(data.id));
+  };
 
   return (
-    <motion.div className="project-card" whileHover={{ scale: 1.05 }}>
-      <p className="project-card-title">{data.name}</p>
-      <p className="project-card-techs">{data.techs}</p>
+    <div className="project-card" data-project={data.id}>
+      <p className="project-card-title">
+        {/* Ce lien couvre toute la fiche. */}
+        <a href={getProjectPath(data.id)} className="project-card-open" onClick={handleOpen}>{data.name}</a>
+      </p>
+      <TechTags names={getTechs(data)} rows={2} className="project-card-techs" />
       <p className="project-card-description">{data.description}</p>
-      <div className="hover-message">cliquezmoi</div>
-      {imageUrl ? (
-        <a href={data.github} target="_blank" rel="noopener noreferrer">
-          <img src={imageUrl} className="project-card-image" alt={data.name} />
-        </a>
-      ) : (
-        <a href={data.github} target="_blank" rel="noopener noreferrer" className="project-card-link">
+      <div className="hover-message">{t.clickMe}</div>
+      {imageUrl && <img src={imageUrl} className="project-card-image" alt={data.name} />}
+      {data.github && (
+        <a
+          href={data.github}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={imageUrl ? 'project-card-github' : 'project-card-link'}
+          aria-label={`GitHub : ${data.name}`}
+        >
           <FaGithub size={48} className="github-icon" />
         </a>
       )}
-    </motion.div>
+    </div>
   );
 };
 

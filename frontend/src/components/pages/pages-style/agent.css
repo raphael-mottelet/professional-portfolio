@@ -38,7 +38,8 @@
   border-radius: 15px;
   background-color: #eaeaea;
   padding: 1rem;
-  max-height: 70%;
+  /* Au-dessus du champ de saisie, sans passer sous la barre du haut. */
+  max-height: max(220px, calc(100vh - 540px));
   overflow-y: auto;
   border: 1px solid #ccc;
   margin-bottom: 1rem;
@@ -72,16 +73,47 @@
   margin-bottom: 350px;
 }
 
+.chat-message {
+  width: fit-content;
+  max-width: 85%;
+  margin-bottom: 0.5rem;
+  padding: 0.5rem 1rem;
+  border-radius: 15px;
+  font-weight: lighter;
+  line-height: 1.5;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.chat-message.user {
+  margin-left: auto;
+  background-color: #0069d9;
+  color: #ffffff;
+}
+
+.chat-message.assistant {
+  background-color: #ffffff;
+}
+
+.chat-message.waiting {
+  color: #666;
+}
+
 .agent {
   margin-top: 70px;
 }
 
 .content-container.panel-visible .chat-container {
-  margin-left: 220px;
+  margin-left: 14%;
+}
+
+/* Sans panneau, la discussion est centrée sur toute la largeur. */
+.content-container.panel-hidden {
+  margin-left: 0;
 }
 
 .content-container.panel-hidden .chat-container {
-  margin-left: 0;
+  margin-left: 17%;
 }
 
 @media only screen and (max-width: 1300px) {
@@ -102,8 +134,16 @@
     max-width: 100%;
   }
 
+  .chat-box {
+    max-height: 70%;
+  }
+
   .content-container.panel-visible .chat-container {
-    margin-left: 43px;
+    margin-left: 55px;
+  }
+
+  .content-container.panel-hidden .chat-container {
+    margin-left: 8%;
   }
 
   .agent-description {

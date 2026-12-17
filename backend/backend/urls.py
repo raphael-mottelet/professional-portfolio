@@ -1,12 +1,11 @@
-import sys
 from django.conf import settings
-from django.conf.urls.static import static
 from django.contrib import admin
-from django.urls import include, path
+from django.urls import include, path, re_path
 from django.views.generic import RedirectView
 
-
-sys.path.append('..')
+from ai_agent_app.views import AskView
+from backend.views import health, serve_media
+from visitors_app.views import ChallengeView, VerifyView, VisitView, robots, trap
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -15,5 +14,13 @@ urlpatterns = [
     path('get_education/', include('professional_portfolio_app.app_urls')),  
     path('get_projects/', include('professional_portfolio_app.app_urls')),  
     path('get_social-links/', include('professional_portfolio_app.app_urls')),
-    path('', RedirectView.as_view(url='http://localhost:3000', permanent=False)),
-] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+    path('', RedirectView.as_view(url=settings.FRONTEND_URL, permanent=False)),
+    path('health/', health),
+    path('captcha/challenge/', ChallengeView.as_view()),
+    path('captcha/verify/', VerifyView.as_view()),
+    path('agent/ask/', AskView.as_view()),
+    path('visits/', VisitView.as_view()),
+    path('trap/', trap),
+    path('robots.txt', robots),
+    re_path(r'^media/(?P<path>.*)$', serve_media),
+]

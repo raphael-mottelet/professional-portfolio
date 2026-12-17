@@ -1,0 +1,123 @@
+.navbar {
+  position: fixed;
+  height: 8%;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  padding: 10px 30px;
+  background: rgba(255, 255, 255, 0.55);
+  backdrop-filter: blur(8px);
+  z-index: 1000;
+  transition: left 0.8s ease 0.4s;
+}
+
+.navbar.hidden {
+  left: 0;
+}
+
+.navbar.visible {
+  left: 221px;
+}
+
+.navbar-item {
+  margin-right: 80px;
+}
+
+.logo a,
+.home a {
+  text-decoration: none;
+  color: black;
+  font-family:Verdana, Geneva, Tahoma, sans-serif;
+  font-size: 20px;
+}
+
+.home a:hover {
+  color: #007bff;
+}
+
+.search input {
+  padding: 10px;
+  border: 1px solid #4b4a4a;
+  border-radius: 20px;
+  width: 250px;
+  background-color: transparent;
+  transition: all 0.3s ease;
+  font-size: 16px;
+}
+
+
+.search input:focus {
+  outline: none;
+  border-color: #1b1b1b;
+  box-shadow: 0 0 5px rgba(131, 131, 131, 0.5);
+  background-color: white;
+  color: rgba(0, 0, 0, 0.541);
+}
+
+.search input::placeholder {
+  color: #999;
+}
+
+.chatbot-nav-link a {
+  position: relative;
+  text-decoration: none;
+}
+
+.chatbot-nav-link a::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  background-color: transparent;
+}
+
+@media only screen and (max-width: 1400px) {
+  .navbar {
+    height: 13%;
+  }
+  .navbar.visible {
+    left: 191px;
+  }
+  .navbar-item {
+    margin-right: 20px;
+  }
+.logo a,
+.home a {
+  text-decoration: none;
+  color: black;
+  font-family:Verdana, Geneva, Tahoma, sans-serif;
+  font-size: 19px;
+  }
+  
+}
+
+@media only screen and (max-width: 750px) {
+  .navbar {
+    height: 8%;
+    padding: 10px 30px;
+
+  }
+  .navbar.visible {
+    left: 0px;
+  }
+.logo a,
+.home a {
+  text-decoration: none;
+  color: black;
+  font-family:Verdana, Geneva, Tahoma, sans-serif;
+  font-size: 17px;
+  }
+  .search input {
+    padding: 10px;
+    border: 1px solid #4b4a4a63;
+    border-radius: 20px;
+    width: 100%;
+    background-color: transparent;
+    transition: all 0.3s ease;
+    font-size: 14px;
+  }
+}

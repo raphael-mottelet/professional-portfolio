@@ -1,7 +1,11 @@
+'use client';
+
 import React, { useState } from 'react';
+import { useLanguage } from '../../../../lib/language';
 import './toggleButton2.css';
 
 const ToggleButton = ({ handleToggle }) => {
+  const { t } = useLanguage();
   const [isOn, setIsOn] = useState(false);
 
   const handleClick = () => {
@@ -12,7 +16,7 @@ const ToggleButton = ({ handleToggle }) => {
   return (
     <div className={`toggle-button ${isOn ? 'off' : 'on'}`} onClick={handleClick}>
       <div className="button"></div>
-      <div className="tooltip">{isOn ? 'Panel off' : 'Panel on'}</div>
+      <div className="tooltip">{isOn ? t.panelOff : t.panelOn}</div>
     </div>
   );
 };

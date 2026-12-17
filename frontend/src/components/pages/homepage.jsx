@@ -1,7 +1,12 @@
-import React, { useEffect, useState } from 'react';
+'use client';
+
+import React, { useEffect, useRef, useState } from 'react';
 import Navbar from './navbar';
 import LateralPanel from './lateral_panel';
-import './pages-style/homepage.css';
+import { fetchList } from '../../lib/api';
+import { useLanguage } from '../../lib/language';
+import { goTo, setSearchContent } from '../../lib/search';
+import { usePanel } from '../../lib/use-panel';
 
 import ExperienceCard from './Cards/ExperienceCard';
 import PresentationCard from './Cards/PresentationCard';
@@ -9,8 +14,9 @@ import EducationCard from './Cards/EducationCard';
 import ProjectCard from './Cards/ProjectCard';
 import SocialCard from './Cards/SocialLinksCard';
 import Footer from './footer';
+import ProjectOverlay from './project-overlay';
 
-const sectionColors = {
+export const sectionColors = {
   presentation: '#80c77a',
   experience: '#80c77a',
   formation: '#00d49e',
@@ -19,14 +25,19 @@ const sectionColors = {
 };
 
 function Homepage() {
-  const apiUrl = process.env.REACT_APP_API_URL
+  const { t } = useLanguage();
   const [experiences, setExperiences] = useState([]);
   const [education, setEducation] = useState([]);
   const [projects, setProjects] = useState([]);
   const [social, setSocial] = useState([]);
   const [presentation, setPresentation] = useState([]);
   const [backgroundColor, setBackgroundColor] = useState(sectionColors['presentation']);
-  const [panelVisible, setPanelVisible] = useState(true);
+  const { panelVisible, handleTogglePanel, panelClass } = usePanel();
+  const [loaded, setLoaded] = useState(false);
+  const containerRef = useRef(null);
+  // Couleurs des sections ; la présentation et la suivante suivent la teinte des photos.
+  const colorsRef = useRef(sectionColors);
+  const hasBackground = presentation.some(item => item.photos?.length);
 
   useEffect(() => {
     fetchData();
@@ -38,21 +49,30 @@ function Homepage() {
 
   const fetchData = async () => {
     try {
-      const presentationResponse = await fetch(`${apiUrl}/get_presentation/presentation/list`, { redirect: 'follow' });
-      const experienceResponse = await fetch(`${apiUrl}/get_experience/experience/list`, { redirect: 'follow' });
-      const educationResponse = await fetch(`${apiUrl}/get_education/education/list`, { redirect: 'follow' });
-      const projectsResponse = await fetch(`${apiUrl}/get_projects/projects/list`, { redirect: 'follow' });
-      const socialResponse = await fetch(`${apiUrl}/get_social-links/social-links/list`, { redirect: 'follow' });
+      const presentationResponse = await fetchList('presentation');
+      const experienceResponse = await fetchList('experience');
+      const educationResponse = await fetchList('education');
+      const projectsResponse = await fetchList('projects');
+      const socialResponse = await fetchList('social');
 
       if (!presentationResponse.ok || !experienceResponse.ok || !educationResponse.ok || !projectsResponse.ok || !socialResponse.ok) {
         throw new Error('Error fetching data');
       }
 
-      setPresentation(await presentationResponse.json() || []);
-      setExperiences(await experienceResponse.json() || []);
-      setEducation(await educationResponse.json() || []);
-      setProjects(await projectsResponse.json() || []);
-      setSocial(await socialResponse.json() || []);
+      const lists = {
+        presentation: await presentationResponse.json() || [],
+        experience: await experienceResponse.json() || [],
+        education: await educationResponse.json() || [],
+        projects: await projectsResponse.json() || [],
+        social: await socialResponse.json() || [],
+      };
+      setPresentation(lists.presentation);
+      setExperiences(lists.experience);
+      setEducation(lists.education);
+      setProjects(lists.projects);
+      setSocial(lists.social);
+      // La recherche réutilise ce qui vient d'être chargé.
+      setSearchContent(lists);
     } catch (error) {
       console.error('Error fetching data:', error);
       setPresentation([]);
@@ -60,6 +80,8 @@ function Homepage() {
       setEducation([]);
       setProjects([]);
       setSocial([]);
+    } finally {
+      setLoaded(true);
     }
   };
 
@@ -71,7 +93,7 @@ function Homepage() {
         const rect = section.getBoundingClientRect();
         const cards = section.querySelectorAll('.card');
         if (rect.top <= window.innerHeight && rect.bottom >= 0) {
-          setBackgroundColor(interpolateColors(sectionColors[section.id], sectionColors[sections[index + 1] ? sections[index + 1].id : section.id], Math.max(0, window.innerHeight - rect.top) / (rect.bottom - rect.top)));
+          setBackgroundColor(interpolateColors(colorsRef.current[section.id], colorsRef.current[sections[index + 1] ? sections[index + 1].id : section.id], Math.max(0, window.innerHeight - rect.top) / (rect.bottom - rect.top)));
           cards.forEach(card => {
             card.classList.remove('fade-out');
             card.classList.add('fade-in');
@@ -93,35 +115,73 @@ function Homepage() {
     return `#${result.map(v => v.toString(16).padStart(2, '0')).join('')}`;
   };
 
-  const handleTogglePanel = () => {
-    setPanelVisible(!panelVisible);
+  const handleTone = (tone) => {
+    // La photo s'ouvre sur sa propre teinte, puis le fondu reprend vers les couleurs d'origine.
+    colorsRef.current = { ...sectionColors, presentation: tone, experience: tone };
+    handleScroll();
   };
 
+  // Arrivée depuis une autre page (/#projets-12) : la position n'est connue qu'une fois le contenu affiché.
+  useEffect(() => {
+    if (!loaded || !window.location.hash) return;
+    const frame = requestAnimationFrame(() => goTo(decodeURIComponent(window.location.hash.slice(1)), 'instant'));
+    return () => cancelAnimationFrame(frame);
+  }, [loaded]);
+
+  // Sur le fond animé, la barre et le panneau n'apparaissent qu'au fil des premiers défilements.
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!loaded) return;
+    if (!hasBackground) {
+      container.style.setProperty('--nav', 1);
+      return;
+    }
+    const revealNav = () => {
+      const progress = (window.scrollY - window.innerHeight * 0.05) / (window.innerHeight * 0.35);
+      container.style.setProperty('--nav', Math.min(1, Math.max(0, progress)));
+    };
+    revealNav();
+    window.addEventListener('scroll', revealNav, { passive: true });
+    return () => window.removeEventListener('scroll', revealNav);
+  }, [loaded, hasBackground]);
+
   return (
-    <div className="homepage-container" style={{ backgroundColor }}>
+    <div className={`homepage-container with-nav-reveal ${panelClass}`} style={{ backgroundColor }} ref={containerRef}>
       <Navbar togglePanel={handleTogglePanel} isVisible={panelVisible} />
       <LateralPanel isVisible={panelVisible} />
       <div className={`content-container ${panelVisible ? '' : 'shift-left'}`}>
-        <Section title='' id="presentation" data={presentation} component={PresentationCard} />
-        <Section title="Mon expérience" id="experience" data={experiences} component={ExperienceCard} />
-        <Section title="Formation" id="formation" data={education} component={EducationCard} />
-        <Section title="Mes projets" id="projets" data={projects} component={ProjectCard} />
-        <Section title="Réseaux sociaux" id="social" data={social} component={SocialCard} />
+        <Section
+          title=''
+          id="presentation"
+          data={presentation}
+          component={PresentationCard}
+          className={hasBackground ? 'with-background' : ''}
+          onTone={handleTone}
+        />
+        <Section title={t.titles.experience} id="experience" data={experiences} component={ExperienceCard} />
+        <Section title={t.titles.formation} id="formation" data={education} component={EducationCard} />
+        <Section title={t.titles.projets} id="projets" data={projects} component={ProjectCard} />
+        <Section title={t.titles.social} id="social" data={social} component={SocialCard} />
       </div>
       <Footer togglePanel={handleTogglePanel} isVisible={panelVisible} />
+      <ProjectOverlay projects={projects} isVisible={panelVisible} />
     </div>
   );
 }
 
-const Section = ({ title, id, data = [], component: CardComponent }) => (
-  <div className="section-container" id={id}>
-    <h1>{title}</h1>
-    <div className="card-container">
-      {data.map(item => (
-        <CardComponent key={item.id} data={item} />
-      ))}
+export const Section = ({ title, id, data = [], component: CardComponent, className = '', ...cardProps }) => {
+  const { localize } = useLanguage();
+
+  return (
+    <div className={`section-container ${className}`} id={id}>
+      <h1>{title}</h1>
+      <div className="card-container">
+        {data.map(item => (
+          <CardComponent key={item.id} data={localize(item)} {...cardProps} />
+        ))}
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 export default Homepage;
