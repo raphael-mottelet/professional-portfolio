@@ -1,4 +1,6 @@
+from django.conf import settings
 from django.core.exceptions import ValidationError
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.db.models.signals import post_save
 from django.dispatch import receiver
@@ -34,6 +36,10 @@ class AgentSettings(models.Model):
     """Une seule ligne : réglages de l'agent."""
     enabled = models.BooleanField('agent activé', default=True)
     use_site_content = models.BooleanField('utiliser aussi le contenu du site', default=True, help_text='Présentation, expériences, formations, projets et réseaux. Décoché : seulement la table de contexte.')
+    question_retention_days = models.PositiveSmallIntegerField(
+        'conservation des questions (jours)', default=92, validators=[MinValueValidator(1), MaxValueValidator(365)],
+        help_text="Les questions, réponses et adresses IP plus anciennes sont effacées automatiquement, une fois par jour. "
+                  "Les autres journaux, eux, sont effacés après 92 jours : au-delà, cette valeur n'a pas d'effet.")
 
     class Meta:
         verbose_name = "réglages de l'agent"
@@ -64,6 +70,8 @@ class AgentQuestion(models.Model):
     outcome = models.CharField('résultat', max_length=8, choices=OUTCOME_CHOICES)
     reason = models.CharField('raison', max_length=120, blank=True)
     language = models.CharField('langue', max_length=2)
+    # Vide pour les questions enregistrées avant l'ajout de ce champ.
+    ip = models.GenericIPAddressField('adresse IP', null=True, blank=True, db_index=True)
 
     class Meta:
         ordering = ['-created']
@@ -72,3 +80,11 @@ class AgentQuestion(models.Model):
 
     def __str__(self):
         return self.question[:60]
+
+
+class AgentConversation(AgentQuestion):
+    """Entrée de l'administration : les questions et réponses regroupées par adresse IP."""
+    class Meta:
+        proxy = True
+        verbose_name = 'conversation par adresse IP'
+        verbose_name_plural = 'conversations par adresse IP'

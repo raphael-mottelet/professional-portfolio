@@ -53,8 +53,8 @@ def fixed(message):
     return {language: MESSAGES[language][message] for language in MESSAGES}
 
 
-def answer(question, language, visitor):
-    """Réponse dans les deux langues si possible, inscrite au journal."""
+def answer(question, language, visitor, ip=None):
+    """Réponse dans les deux langues si possible, inscrite au journal avec l'adresse du visiteur."""
     options = AgentSettings.load()
     if not options.enabled:
         return fixed('disabled')
@@ -63,7 +63,7 @@ def answer(question, language, visitor):
     result, topic = decide(question, language, options, history)
     if topic:
         cache.set(key, {'topic': topic, 'exchanges': [*history['exchanges'], *([result.exchange] if result.exchange else [])][-HISTORY_LENGTH:]}, HISTORY_SECONDS)
-    AgentQuestion.objects.create(question=question[:300], answer=result.text, outcome=result.outcome, reason=result.reason[:120], language=language)
+    AgentQuestion.objects.create(question=question[:300], answer=result.text, outcome=result.outcome, reason=result.reason[:120], language=language, ip=ip)
     return result.texts
 
 
