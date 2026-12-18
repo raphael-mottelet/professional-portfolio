@@ -57,3 +57,14 @@ export const loadContent = async (headers) => {
     return { refusal: typeof error.code === 'string' && /^[a-z]+$/.test(error.code) ? error.code : 'failed' };
   }
 };
+
+// Couleurs choisies dans l'administration. Facultatives : sans réponse, le site garde celles d'origine.
+export const loadColors = async (headers) => {
+  try {
+    const response = await read('get_colors/', { headers: getVisitorHeaders(headers) });
+    if (!response.ok) return {};
+    return Object.fromEntries(Object.entries(await response.json()).filter(([, color]) => /^#[0-9a-f]{6}$/i.test(color)));
+  } catch {
+    return {};
+  }
+};

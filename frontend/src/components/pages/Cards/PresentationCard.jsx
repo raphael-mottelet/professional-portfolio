@@ -56,7 +56,7 @@ const PresentationCard = ({ data, onTone }) => {
       <PresentationBackground photos={data.photos} title={titleBehind ? title : null} onTone={onTone}>
         <div className="presentation-step opening">
           <div className="presentation-stage">
-            <div className={`presentation-hero ${titleBehind ? 'hint-only' : ''}`}>
+            <div className={`presentation-step-content presentation-hero ${titleBehind ? 'hint-only' : ''}`}>
               {!titleBehind && title}
               <span className="presentation-hint" aria-hidden="true"></span>
             </div>
@@ -64,7 +64,7 @@ const PresentationCard = ({ data, onTone }) => {
         </div>
         <div className="presentation-step">
           <div className="presentation-stage">
-            <div className="presentation-card with-photos">{identity}</div>
+            <div className="presentation-step-content presentation-card with-photos">{identity}</div>
           </div>
         </div>
         <div className="presentation-text">{description}</div>

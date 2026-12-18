@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import Navbar from './navbar';
 import LateralPanel from './lateral_panel';
 import Footer from './footer';
@@ -14,6 +15,7 @@ function ProjectPage({ id }) {
   const { t } = useLanguage();
   const [project, setProject] = useState(null);
   const [state, setState] = useState('loading');
+  const [leaving, setLeaving] = useState(false);
   const { panelVisible, handleTogglePanel, panelClass } = usePanel();
   const contentRef = useRef(null);
 
@@ -37,15 +39,17 @@ function ProjectPage({ id }) {
 
   // Pas de fiche d'où venir : on rejoint l'accueil, directement sur celle du projet.
   const handleClose = async () => {
-    await contentRef.current.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(20px)' }], { duration: 300, easing: 'ease-in-out', fill: 'forwards' }).finished;
+    // Animation de départ : .project-page-direct.is-leaving, dans pages-style/project-open-animation.css.
+    flushSync(() => setLeaving(true));
+    await Promise.all(contentRef.current.getAnimations().map(animation => animation.finished.catch(() => {})));
     window.location.href = project ? `/#projets-${id}` : '/#projets';
   };
 
   return (
-    <div className={`homepage-container ${panelClass}`} style={{ backgroundColor: 'var(--project-color)' }}>
+    <div className={`homepage-container project-direct-page ${panelClass}`}>
       <Navbar togglePanel={handleTogglePanel} isVisible={panelVisible} />
       <LateralPanel isVisible={panelVisible} />
-      <div className={`project-page-direct ${panelVisible ? 'panel-visible' : ''} ${state}`} ref={contentRef}>
+      <div className={`project-page-direct ${panelVisible ? 'panel-visible' : ''} ${state} ${leaving ? 'is-leaving' : ''}`} ref={contentRef}>
         {project && <ProjectContent data={project} onClose={handleClose} />}
         {state === 'missing' && (
           <div className="project-page-content">
