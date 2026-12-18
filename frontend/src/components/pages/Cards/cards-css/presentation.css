@@ -299,7 +299,7 @@
 .presentation-hero .presentation-card-title {
   margin: 0;
   color: white;
-  font-size: clamp(1.6rem, 4.6vw, 4.5rem);
+  font-size: clamp(1.3rem, 3.2vw, 3rem);
   line-height: 1.25;
   overflow-wrap: anywhere;
   text-shadow: 0 2px 30px rgba(0, 0, 0, 0.55), 0 1px 4px rgba(0, 0, 0, 0.45);

@@ -87,8 +87,9 @@
   color: #0e0e0e;
 }
 
+/* Même écart entre le point et la date des deux côtés : la date suit la position du point. */
 .timeline-item.left .timeline-item-date {
-  left: calc(130% + 10px);
+  left: calc(115% + 23px);
   text-align: left;
 }
 
@@ -100,6 +101,12 @@
 .timeline-item-title {
   margin-top: 10px;
   font-size: 24px;
+}
+
+.timeline-item-description-level {
+  margin-top: 4px;
+  font-size: 20px;
+  font-weight: bold;
 }
 
 .timeline-item-description {
@@ -206,6 +213,9 @@
   .timeline-item.right .timeline-line-to-dot {
     left: calc(-14% - 2px);
   }
+    .timeline-item-description-level {
+    font-size: 19px;
+  }
     .timeline-item-title {
     margin-top: 10px;
     font-size: 20px;
@@ -294,7 +304,7 @@
   }
   .timeline-item-description-level {
     margin-top: 1px;
-    font-size: 14px;
+    font-size: 16px;
   }
   .timeline-item-description-location {
     margin-top: 1px;
@@ -324,4 +334,10 @@
   .shift-left #formation .card-container {
     padding-left: 0;
   }
+}
+
+/* La ligne centrale va du premier au dernier point : position mesurée par EducationCard.jsx. */
+.timeline > .timeline-central-line {
+  top: var(--line-top, 0);
+  height: var(--line-height, 0);
 }

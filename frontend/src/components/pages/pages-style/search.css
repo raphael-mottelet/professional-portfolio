@@ -137,3 +137,27 @@
     z-index: 1200;
   }
 }
+
+/* Résultat choisi : il est encadré un instant quand on arrive dessus sur l'accueil (lib/search.js). */
+.search-highlight {
+  animation: search-highlight 1800ms ease-in-out;
+}
+
+@keyframes search-highlight {
+  0% {
+    outline: 3px solid rgba(0, 0, 0, 0);
+    outline-offset: 6px;
+  }
+  33.333% {
+    outline: 3px solid rgba(0, 0, 0, 0.75);
+    outline-offset: 6px;
+  }
+  66.667% {
+    outline: 3px solid rgba(0, 0, 0, 0.75);
+    outline-offset: 6px;
+  }
+  100% {
+    outline: 3px solid rgba(0, 0, 0, 0);
+    outline-offset: 6px;
+  }
+}

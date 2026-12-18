@@ -1,0 +1,149 @@
+/* Fond de la présentation animé au défilement (PresentationBackground.jsx).
+   Le JS ne donne que l'avancement, entre 0 et 1, dans des variables :
+   --life  sur .presentation-photo         : avancée dans la photo (zoom des plans) ;
+   --exit  sur .presentation-photo         : ouverture de la photo sur la suivante ;
+   --strip-0 à --strip-6                   : ouverture de chaque bande, de 0 à 100 ;
+   --sink  sur .presentation-back-title    : descente du titre derrière le plan moyen ;
+   --enter et --leave sur .presentation-step-content : arrivée et départ du texte de présentation.
+   Tout ce qui se voit est calculé ici. */
+
+/* Avec trois photos, la page s'allonge pour laisser à chacune le temps d'exister. */
+.presentation-track {
+  --length: max(1, var(--photo-count, 1) / 2.5);
+  /* Avec plusieurs photos, chaque scène est plus courte : le mouvement est moins ample. */
+  --amplitude: 1;
+}
+
+.presentation-track[data-photos="2"] {
+  --amplitude: 0.7;
+}
+
+.presentation-track[data-photos="3"] {
+  --amplitude: 0.55;
+}
+
+/* La première photo est au-dessus des suivantes. */
+.presentation-photo {
+  z-index: calc(var(--photo-count, 1) - var(--photo-index, 0));
+}
+
+.presentation-photo.is-hidden {
+  visibility: hidden;
+}
+
+/* La photo s'ouvre en bandes qui se retirent tour à tour vers le haut et vers le bas. */
+.presentation-photo.is-leaving {
+  clip-path: polygon(
+    0% 0%,
+    14.2857% 0%,
+    14.2857% calc(var(--strip-1) * 1%),
+    28.5714% calc(var(--strip-1) * 1%),
+    28.5714% 0%,
+    42.8571% 0%,
+    42.8571% calc(var(--strip-3) * 1%),
+    57.1429% calc(var(--strip-3) * 1%),
+    57.1429% 0%,
+    71.4286% 0%,
+    71.4286% calc(var(--strip-5) * 1%),
+    85.7143% calc(var(--strip-5) * 1%),
+    85.7143% 0%,
+    100% 0%,
+    100% calc(100% - var(--strip-6) * 1%),
+    85.7143% calc(100% - var(--strip-6) * 1%),
+    85.7143% 100%,
+    71.4286% 100%,
+    71.4286% calc(100% - var(--strip-4) * 1%),
+    57.1429% calc(100% - var(--strip-4) * 1%),
+    57.1429% 100%,
+    42.8571% 100%,
+    42.8571% calc(100% - var(--strip-2) * 1%),
+    28.5714% calc(100% - var(--strip-2) * 1%),
+    28.5714% 100%,
+    14.2857% 100%,
+    14.2857% calc(100% - var(--strip-0) * 1%),
+    0% calc(100% - var(--strip-0) * 1%)
+  );
+}
+
+/* Profondeur des plans : plus un plan est proche, plus il grandit quand on avance.
+   --origin-x et --origin-y : point vers lequel on avance, en fraction de l'écran. */
+.presentation-plane.plane-flat {
+  --zoom: 0.45;
+  --origin-x: 0.5;
+  --origin-y: 0.5;
+}
+
+.presentation-plane.plane-back {
+  --zoom: 0.1;
+  --origin-x: 0.5;
+  --origin-y: 0.35;
+}
+
+.presentation-plane.plane-middle {
+  --zoom: 0.55;
+  --origin-x: 0.5;
+  --origin-y: 1;
+}
+
+.presentation-plane.plane-front {
+  --zoom: 1.1;
+  --origin-x: 0.6;
+  --origin-y: 1;
+}
+
+/* Le plan est dessiné à sa taille finale (--max) puis réduit, pour rester net quand on avance. */
+.presentation-plane {
+  --max: calc(1 + var(--zoom) * var(--amplitude));
+  width: calc(100% * var(--max));
+  height: calc(100% * var(--max));
+  left: calc(-100% * (var(--max) - 1) * var(--origin-x));
+  top: calc(-100% * (var(--max) - 1) * var(--origin-y));
+  transform-origin: calc(100% * var(--origin-x)) calc(100% * var(--origin-y));
+  transform: scale(calc((1 + (var(--max) - 1) * var(--life, 0)) / var(--max)));
+  object-position: var(--framing);
+}
+
+/* Découpe : seule sa partie opaque est visible, cadrée comme la photo. */
+.presentation-plane.with-cutout {
+  mask-image: var(--cutout);
+  -webkit-mask-image: var(--cutout);
+  mask-position: var(--framing);
+  -webkit-mask-position: var(--framing);
+}
+
+/* Le titre descend et disparaît derrière le plan moyen. */
+.presentation-back-title {
+  transform: translateY(calc(30vh * pow(var(--sink, 0), 1.4))) scale(calc(1 - 0.12 * var(--sink, 0)));
+  opacity: calc(1 - clamp(0, (var(--sink, 0) - 0.75) / 0.25, 1));
+}
+
+/* Texte de présentation : le titre puis la carte d'identité arrivent par le bas,
+   restent à l'écran, puis repartent vers le haut en s'effaçant. */
+.presentation-step .presentation-stage > .presentation-step-content {
+  opacity: calc(var(--enter, 1) * (1 - var(--leave, 0)));
+  transform: translateY(calc(8vh * (1 - var(--enter, 1)) - 10vh * var(--leave, 0))) scale(calc(1 - 0.06 * (1 - var(--enter, 1)) + 0.06 * var(--leave, 0)));
+}
+
+.presentation-step .presentation-stage > .presentation-step-content.is-hidden {
+  visibility: hidden;
+}
+
+/* Mouvements réduits : pas de zoom ni de bandes, les photos et le texte s'effacent sur place. */
+@media (prefers-reduced-motion: reduce) {
+  .presentation-plane {
+    transform: scale(calc(1 / var(--max)));
+  }
+
+  .presentation-photo {
+    opacity: calc(1 - var(--exit, 0));
+  }
+
+  .presentation-photo.is-leaving {
+    clip-path: none;
+  }
+
+  .presentation-back-title,
+  .presentation-step .presentation-stage > .presentation-step-content {
+    transform: none;
+  }
+}

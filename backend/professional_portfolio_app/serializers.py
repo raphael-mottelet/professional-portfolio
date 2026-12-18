@@ -86,7 +86,7 @@ class ProjectSerializer(TranslatedSerializer):
 
     class Meta:
         model = Project
-        fields = ('id', 'name', 'imageSrc', 'techs', 'github', 'description', 'details', 'technologies', 'gallery', 'translations')
+        fields = ('id', 'name', 'imageSrc', 'techs', 'github', 'description', 'details', 'technologies', 'gallery', 'deployed', 'git_repo', 'personal', 'company', 'translations')
         extra_kwargs = {
             'imageSrc': {'required': False},
             'name': {'required': False},

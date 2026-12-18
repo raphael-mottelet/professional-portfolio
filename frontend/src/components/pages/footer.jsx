@@ -7,7 +7,8 @@ const Footer = ({ isVisible }) => {
 
   return (
     <footer className={className}>
-      <p>© 2024 Raphaël-Mottelet. {t.rights}</p>
+      {/* Le serveur et le visiteur peuvent ne pas être dans la même année pendant quelques heures. */}
+      <p suppressHydrationWarning>© {new Date().getFullYear()} Raphaël-Mottelet. {t.rights}</p>
     </footer>
   );
 }

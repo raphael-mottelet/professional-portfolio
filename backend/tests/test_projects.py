@@ -114,3 +114,24 @@ def test_drawings_stay_sharp(admin, project):
 def test_bad_gallery_file_is_refused(admin, project):
     response = admin.post(URL.format(project.pk), form(project, {'image': SimpleUploadedFile('a.png', b'<script>')}))
     assert response.status_code == 200 and not ProjectImage.objects.exists()
+
+
+def test_gallery_watermark_is_optional(admin, project):
+    rows = [{'image': SimpleUploadedFile(f'{i}.png', photo(size=(800, 500), fmt='PNG')), **({'watermark': 'on'} if i else {})} for i in range(2)]
+    save(admin, project, *rows)
+    for item in ProjectImage.objects.all():
+        with Image.open(item.image.path) as image:
+            assert (len(image.convert('RGB').getcolors(1 << 20)) > 1) == item.watermark
+
+
+def test_filter_boxes(admin, anonymous, project):
+    """Les cases cochées dans l'administration arrivent dans l'API, décochées par défaut."""
+    assert {k: api(anonymous, project)[k] for k in ('deployed', 'git_repo', 'personal', 'company')} == dict.fromkeys(('deployed', 'git_repo', 'personal', 'company'), False)
+    save(admin, project, deployed='on', company='on')
+    assert {k: api(anonymous, project)[k] for k in ('deployed', 'git_repo', 'personal', 'company')} == {'deployed': True, 'git_repo': False, 'personal': False, 'company': True}
+    assert anonymous.get(f'/get_projects/projects/list/').json()[0]['deployed'] is True
+
+
+def test_filter_boxes_in_the_list(admin, project):
+    response = admin.get('/admin/professional_portfolio_app/project/')
+    assert response.status_code == 200 and 'git_repo' in response.content.decode()
