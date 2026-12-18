@@ -315,3 +315,28 @@ def test_download_geoip_keeps_a_working_database(settings, tmp_path, monkeypatch
     with pytest.raises(CommandError):
         call_command('download_geoip', force=True)
     assert (tmp_path / geo.FILENAME).read_bytes() == before and not list(tmp_path.glob('*.part'))
+
+
+def test_purge_visit_logs(admin):
+    for ip in ('1.1.1.1', '2.2.2.2'):
+        TrafficEvent.objects.create(kind='view', path='/', ip=ip)
+    BlockedAddress.objects.create(ip='3.3.3.3')
+    assert 'Purger les journaux de visite' in admin.get(DASHBOARD).content.decode()
+    # Une page de confirmation d'abord : rien n'est effacé par un simple lien.
+    page = admin.get(DASHBOARD + 'purger/')
+    assert page.status_code == 200 and '2 lignes' in page.content.decode() and TrafficEvent.objects.count() == 2
+    assert admin.post(DASHBOARD + 'purger/').status_code == 302
+    # Les blocages ne sont pas des journaux de visite.
+    assert not TrafficEvent.objects.exists() and BlockedAddress.objects.count() == 1
+
+
+def test_purge_needs_the_right(client, django_user_model, anonymous):
+    TrafficEvent.objects.create(kind='view', path='/', ip='1.1.1.1')
+    assert anonymous.post(DASHBOARD + 'purger/').status_code == 302
+    staff = django_user_model.objects.create_user('lecteur', password='x', is_staff=True)
+    from django.contrib.auth.models import Permission
+    staff.user_permissions.add(Permission.objects.get(codename='view_trafficdashboard'))
+    client.force_login(staff)
+    assert 'Purger' not in client.get(DASHBOARD).content.decode()
+    assert client.post(DASHBOARD + 'purger/').status_code == 403
+    assert TrafficEvent.objects.count() == 1

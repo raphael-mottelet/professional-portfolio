@@ -435,3 +435,15 @@ def test_questions_have_their_own_retention(settings):
         AgentQuestion.objects.filter(pk=item.pk).update(created=timezone.now() - timedelta(days=age))
     assert purge_logs()[str(AgentQuestion._meta.verbose_name_plural)] == 1
     assert list(AgentQuestion.objects.values_list('question', flat=True)) == ['29']
+
+
+def test_purge_conversations(admin):
+    for ip in ('1.1.1.1', None):
+        AgentQuestion.objects.create(question='Q', answer='R', outcome='model', language='fr', ip=ip)
+    AgentContext.objects.create(title='Disponibilité', content='Septembre 2026')
+    assert 'Purger les conversations' in admin.get(CONVERSATIONS).content.decode()
+    assert '2 lignes' in admin.get(CONVERSATIONS + 'purger/').content.decode() and AgentQuestion.objects.count() == 2
+    assert admin.post(CONVERSATIONS + 'purger/').status_code == 302
+    # Le contexte de l'agent n'est pas touché.
+    assert not AgentQuestion.objects.exists() and AgentContext.objects.count() == 1
+    assert 'Rien à effacer' in admin.get(CONVERSATIONS + 'purger/').content.decode()

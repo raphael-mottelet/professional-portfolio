@@ -14,6 +14,7 @@ from django.utils import timezone
 from . import geo
 from .models import BlockedAddress, TrafficDashboard, TrafficEvent
 from .network import get_client_ip
+from .purge import purge_view
 
 PARIS = ZoneInfo('Europe/Paris')
 PERIODS = [(1, "Aujourd'hui"), (7, '7 jours'), (30, '30 jours'), (90, '90 jours')]
@@ -50,7 +51,14 @@ class TrafficDashboardAdmin(admin.ModelAdmin):
         return False
 
     def get_urls(self):
-        return [path('bloquer/', self.admin_site.admin_view(self.block_view), name='visitors_app_block')] + super().get_urls()
+        return [
+            path('bloquer/', self.admin_site.admin_view(self.block_view), name='visitors_app_block'),
+            path('purger/', self.admin_site.admin_view(self.purge_events_view), name='visitors_app_purge_events'),
+        ] + super().get_urls()
+
+    def purge_events_view(self, request):
+        return purge_view(self, request, TrafficEvent.objects.all(), 'visitors_app.delete_trafficevent', 'les journaux de visite',
+                          reverse('admin:visitors_app_trafficdashboard_changelist'))
 
     def block_view(self, request):
         if request.method != 'POST' or not request.user.has_perm('visitors_app.add_blockedaddress'):
@@ -104,6 +112,7 @@ class TrafficDashboardAdmin(admin.ModelAdmin):
             'actions': self.action_table(events, grouped),
             'retention': settings.LOG_RETENTION_DAYS,
             'paris': PARIS,
+            'can_purge': request.user.has_perm('visitors_app.delete_trafficevent'),
         })
 
     @staticmethod

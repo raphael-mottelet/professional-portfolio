@@ -4,9 +4,11 @@ from zoneinfo import ZoneInfo
 from django.contrib import admin
 from django.core.exceptions import PermissionDenied
 from django.template.response import TemplateResponse
+from django.urls import path, reverse
 from django.utils import timezone
 
 from visitors_app import geo
+from visitors_app.purge import purge_view
 
 from .models import AgentContext, AgentConversation, AgentQuestion, AgentSettings
 
@@ -69,6 +71,13 @@ class AgentConversationAdmin(admin.ModelAdmin):
             days = 7
         return days if days in dict(PERIODS) else 7
 
+    def get_urls(self):
+        return [path('purger/', self.admin_site.admin_view(self.purge_questions_view), name='ai_agent_app_purge_questions')] + super().get_urls()
+
+    def purge_questions_view(self, request):
+        return purge_view(self, request, AgentQuestion.objects.all(), 'ai_agent_app.delete_agentquestion', "les conversations avec l'agent",
+                          reverse('admin:ai_agent_app_agentconversation_changelist'))
+
     def changelist_view(self, request, extra_context=None):
         if not self.has_view_permission(request):
             raise PermissionDenied
@@ -97,4 +106,5 @@ class AgentConversationAdmin(admin.ModelAdmin):
             'limit': CONVERSATION_LIMIT,
             'retention': AgentSettings.load().question_retention_days,
             'paris': PARIS,
+            'can_purge': request.user.has_perm('ai_agent_app.delete_agentquestion'),
         })
