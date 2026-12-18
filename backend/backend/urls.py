@@ -5,6 +5,7 @@ from django.views.generic import RedirectView
 
 from ai_agent_app.views import AskView
 from backend.views import health, serve_media
+from professional_portfolio_app.views import SiteColorsView
 from visitors_app.views import ChallengeView, VerifyView, VisitView, robots, trap
 
 urlpatterns = [
@@ -14,6 +15,7 @@ urlpatterns = [
     path('get_education/', include('professional_portfolio_app.app_urls')),  
     path('get_projects/', include('professional_portfolio_app.app_urls')),  
     path('get_social-links/', include('professional_portfolio_app.app_urls')),
+    path('get_colors/', SiteColorsView.as_view()),
     path('', RedirectView.as_view(url=settings.FRONTEND_URL, permanent=False)),
     path('health/', health),
     path('captcha/challenge/', ChallengeView.as_view()),

@@ -1,6 +1,13 @@
+/* Page d'un projet ouverte par son adresse : couleur des projets. */
+.project-direct-page {
+  --page-color: var(--project-color);
+}
+
 .homepage-container {
   font-family: 'Roboto', sans-serif;
   color: #333;
+  /* Couleur de la section à l'écran, fondue au défilement (homepage.jsx, section-page.jsx). */
+  background-color: var(--page-color);
   transition: background-color 0.5s ease-in-out;
   overflow: hidden;
   /* Coupe aussi ce qui dépasse, mais laisse les étapes de la présentation rester fixes au défilement. */
@@ -50,6 +57,11 @@
     font-size: 1.8rem;
     margin-top: 14%;
     color: black;
+  }
+
+  /* Page d'une seule section : le titre commence sous la barre du haut, même panneau ouvert. */
+  .section-page .section-container h1 {
+    margin-top: max(14%, calc(2 * var(--navbar-center) + 20px));
   }
 
   .section-container {

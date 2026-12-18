@@ -8,7 +8,7 @@ FIELDS = {
     'presentation': ['id', 'image', 'title', 'description', 'firstname', 'name', 'age', 'job', 'photos', 'translations'],
     'experience': ['id', 'date', 'imageSrc', 'title', 'location', 'description', 'status', 'translations'],
     'education': ['id', 'date', 'imageSrc', 'title', 'level', 'location', 'status', 'description', 'translations'],
-    'projects': ['id', 'name', 'imageSrc', 'techs', 'github', 'description', 'details', 'technologies', 'gallery', 'translations'],
+    'projects': ['id', 'name', 'imageSrc', 'techs', 'github', 'description', 'details', 'technologies', 'gallery', 'deployed', 'git_repo', 'personal', 'company', 'translations'],
     'social': ['id', 'iconSrc', 'name', 'link'],
 }
 # Corps envoyés par le CRUD du front.

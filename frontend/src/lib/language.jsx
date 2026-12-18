@@ -19,6 +19,7 @@ const texts = {
     status: { ongoing: 'En cours', terminated: 'Terminé' },
     location: 'Lieu :',
     clickMe: 'cliquez-moi',
+    filters: { label: 'Filtrer les projets', deployed: 'Déployé', git_repo: 'Repo Git', personal: 'Personnel', company: 'Entreprise', empty: 'Aucun projet ne correspond à ces filtres.' },
     rights: 'Tous droits réservés.',
     project: {
       close: 'Retour aux projets',
@@ -68,6 +69,7 @@ const texts = {
     status: { ongoing: 'Ongoing', terminated: 'Completed' },
     location: 'Location:',
     clickMe: 'click me',
+    filters: { label: 'Filter projects', deployed: 'Deployed', git_repo: 'Git repo', personal: 'Personal', company: 'Company', empty: 'No project matches these filters.' },
     rights: 'All rights reserved.',
     project: {
       close: 'Back to projects',

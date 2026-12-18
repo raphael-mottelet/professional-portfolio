@@ -5,8 +5,9 @@ import Navbar from './navbar';
 import LateralPanel from './lateral_panel';
 import Footer from './footer';
 import ProjectOverlay from './project-overlay';
-import { Section, sectionColors } from './homepage';
+import { Section } from './homepage';
 import { fetchList } from '../../lib/api';
+import { useSectionColors } from '../../lib/colors';
 import { useLanguage } from '../../lib/language';
 import { usePanel } from '../../lib/use-panel';
 
@@ -26,6 +27,7 @@ const sections = {
 function SectionPage({ name }) {
   const { t } = useLanguage();
   const { id, component } = sections[name];
+  const sectionColors = useSectionColors();
   const [data, setData] = useState([]);
   const { panelVisible, handleTogglePanel, panelClass } = usePanel();
   const containerRef = useRef(null);
@@ -52,7 +54,7 @@ function SectionPage({ name }) {
   }, [data]);
 
   return (
-    <div className={`homepage-container ${panelClass}`} style={{ backgroundColor: sectionColors[id] }} ref={containerRef}>
+    <div className={`homepage-container section-page ${panelClass}`} style={{ '--page-color': sectionColors[id] }} ref={containerRef}>
       <Navbar togglePanel={handleTogglePanel} isVisible={panelVisible} />
       <LateralPanel isVisible={panelVisible} />
       <div className={`content-container ${panelVisible ? '' : 'shift-left'}`}>
