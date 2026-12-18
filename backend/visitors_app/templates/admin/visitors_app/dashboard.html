@@ -9,6 +9,9 @@
   .trafic .periodes { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 20px; }
   .trafic .periodes a { padding: 6px 14px; border: 1px solid var(--line); border-radius: 15px; color: var(--ink); text-decoration: none; }
   .trafic .periodes a[aria-current] { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .trafic .barre-haut { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+  .trafic a.purger { padding: 6px 14px; border-radius: 15px; background: var(--delete-button-bg, #ba2121); color: #fff; text-decoration: none; }
+  .trafic a.purger:hover { background: var(--delete-button-hover-bg, #a41515); color: #fff; }
   .trafic .grille { display: grid; gap: 16px; margin-bottom: 16px; }
   .trafic .tuiles { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
   .trafic .deux { grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); }
@@ -60,9 +63,12 @@
 
 {% block content %}
 <div class="trafic" id="content-main">
-  <nav class="periodes" aria-label="Période">
-    {% for value, label in periods %}<a href="?jours={{ value }}{% if grouped %}&amp;par_ip=1{% endif %}"{% if value == days %} aria-current="true"{% endif %}>{{ label }}</a>{% endfor %}
-  </nav>
+  <div class="barre-haut">
+    <nav class="periodes" aria-label="Période">
+      {% for value, label in periods %}<a href="?jours={{ value }}{% if grouped %}&amp;par_ip=1{% endif %}"{% if value == days %} aria-current="true"{% endif %}>{{ label }}</a>{% endfor %}
+    </nav>
+    {% if can_purge %}<a class="purger" href="{% url 'admin:visitors_app_purge_events' %}">Purger les journaux de visite</a>{% endif %}
+  </div>
 
   <div class="grille tuiles">
     {% for label, value in tiles %}<div class="carte tuile"><span>{{ label }}</span><strong>{{ value|intcomma }}</strong></div>{% endfor %}

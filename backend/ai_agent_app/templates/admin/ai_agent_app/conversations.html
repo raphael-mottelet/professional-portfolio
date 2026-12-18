@@ -9,6 +9,9 @@
   .conversations .periodes { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 20px; }
   .conversations .periodes a { padding: 6px 14px; border: 1px solid var(--line); border-radius: 15px; color: var(--ink); text-decoration: none; }
   .conversations .periodes a[aria-current] { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .conversations .barre-haut { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+  .conversations a.purger { padding: 6px 14px; border-radius: 15px; background: var(--delete-button-bg, #ba2121); color: #fff; text-decoration: none; }
+  .conversations a.purger:hover { background: var(--delete-button-hover-bg, #a41515); color: #fff; }
   .conversations .carte { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; margin-bottom: 16px; }
   .conversations .entete { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; margin: 0 0 12px; }
   .conversations .entete h2 { background: none; color: var(--ink); padding: 0; margin: 0; font-size: 15px; font-weight: 600; text-transform: none; letter-spacing: 0; }
@@ -30,9 +33,12 @@
 
 {% block content %}
 <div class="conversations" id="content-main">
-  <nav class="periodes" aria-label="Période">
-    {% for value, label in periods %}<a href="?jours={{ value }}"{% if value == days %} aria-current="true"{% endif %}>{{ label }}</a>{% endfor %}
-  </nav>
+  <div class="barre-haut">
+    <nav class="periodes" aria-label="Période">
+      {% for value, label in periods %}<a href="?jours={{ value }}"{% if value == days %} aria-current="true"{% endif %}>{{ label }}</a>{% endfor %}
+    </nav>
+    {% if can_purge %}<a class="purger" href="{% url 'admin:ai_agent_app_purge_questions' %}">Purger les conversations</a>{% endif %}
+  </div>
 
   {% for group in groups %}
   <section class="carte">
