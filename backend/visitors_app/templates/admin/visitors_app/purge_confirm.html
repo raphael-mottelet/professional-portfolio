@@ -1,0 +1,21 @@
+{% extends "admin/base_site.html" %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs"><a href="{% url 'admin:index' %}">Accueil</a> &rsaquo; <a href="{{ back }}">{{ opts.verbose_name_plural|capfirst }}</a> &rsaquo; {{ title }}</div>
+{% endblock %}
+
+{% block content %}
+<div id="content-main">
+  {% if count %}
+  <p>Effacer définitivement {{ what }} : <strong>{{ count }} ligne{{ count|pluralize }}</strong>, toutes périodes confondues.</p>
+  <p>Cette action ne peut pas être annulée. Une sauvegarde de la base de la nuit précédente permet de les retrouver.</p>
+  <form method="post">{% csrf_token %}
+    <input type="submit" value="Oui, tout effacer" class="button" style="background: var(--delete-button-bg, #ba2121); color: #fff">
+    <a href="{{ back }}" class="button cancel-link">Non, revenir</a>
+  </form>
+  {% else %}
+  <p>Rien à effacer : {{ what }} sont déjà vides.</p>
+  <p><a href="{{ back }}" class="button cancel-link">Revenir</a></p>
+  {% endif %}
+</div>
+{% endblock %}
