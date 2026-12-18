@@ -191,8 +191,42 @@ sudo reboot
 Après le redémarrage, `ssh vps` doit marcher, et `ssh raph@IP_DU_VPS` ne plus répondre.
 
 > **Si tu perds le VPN** (PC en panne, clé perdue) : la console KVM de l'espace client de l'hébergeur donne accès au serveur avec le mot
-> de passe de `raph`. Garde-le dans un gestionnaire de mots de passe. Pour un second appareil, ajoute un bloc `[Peer]` avec sa clé et
-> `AllowedIPs = 10.8.0.3/32`, puis `sudo systemctl restart wg-quick@wg0`.
+> de passe de `raph`. Garde-le dans un gestionnaire de mots de passe.
+
+### 1.8 Ajouter un téléphone ou un autre appareil
+
+Installe l'application WireGuard (App Store, Play Store ou https://www.wireguard.com/install/). **VPS** : change les trois premières
+lignes, avec un numéro différent par appareil (3, 4, 5...), puis colle le bloc.
+
+```bash
+NOM="Telephone"
+NUMERO=3
+IP_VPS="IP_DU_VPS"
+
+sudo apt install -y qrencode
+CLE=$(wg genkey); PUB=$(echo "$CLE" | wg pubkey)
+printf '\n# %s\n[Peer]\nPublicKey = %s\nAllowedIPs = 10.8.0.%s/32\n' "$NOM" "$PUB" "$NUMERO" | sudo tee -a /etc/wireguard/wg0.conf
+sudo wg set wg0 peer "$PUB" allowed-ips "10.8.0.$NUMERO/32"
+CONF="[Interface]
+PrivateKey = $CLE
+Address = 10.8.0.$NUMERO/32
+
+[Peer]
+PublicKey = $(sudo cat /etc/wireguard/serveur.pub)
+Endpoint = $IP_VPS:51820
+AllowedIPs = 10.8.0.1/32, $IP_VPS/32
+PersistentKeepalive = 25"
+echo "$CONF" | qrencode -t ansiutf8
+```
+
+Dans l'application du téléphone : « + » > « Scanner un QR code ». Pour un ordinateur, `echo "$CONF"` affiche le texte à coller dans un
+tunnel vide. Efface ensuite la clé de l'écran : `unset CLE CONF; clear`.
+
+`AllowedIPs` contient aussi l'adresse publique du serveur : `admin.mottelet.dev` passe ainsi par le VPN sans toucher au fichier
+`hosts`, impossible à modifier sur un téléphone. Active le VPN, puis ouvre https://admin.mottelet.dev/admin/.
+
+**Appareil perdu ou volé** : supprime son bloc `[Peer]` de `/etc/wireguard/wg0.conf`, puis `sudo systemctl restart wg-quick@wg0`. Son
+accès est coupé, les autres appareils continuent.
 
 ## 2. Installer Docker
 

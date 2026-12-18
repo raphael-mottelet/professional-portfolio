@@ -215,6 +215,9 @@ TRUSTED_PROXIES = int(os.environ.get('TRUSTED_PROXIES', '0'))
 ANTIBOT_ENABLED = env_bool('ANTIBOT_ENABLED', True)
 CONTENT_REQUESTS_PER_MINUTE = int(os.environ.get('CONTENT_REQUESTS_PER_MINUTE', '120'))
 
+# Filigrane écrit sur les photos à l'envoi, et dans leurs données cachées.
+WATERMARK_TEXT = os.environ.get('WATERMARK_TEXT', '© Raphaël Mottelet')
+
 # Journaux (trafic, questions à l'agent, connexions, historique de l'administration) : effacés après trois mois pleins.
 # Les adresses IP sont des données personnelles : elles ne doivent pas être gardées indéfiniment.
 LOG_RETENTION_DAYS = int(os.environ.get('LOG_RETENTION_DAYS', '92'))

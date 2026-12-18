@@ -63,7 +63,7 @@ const Timeline = ({ data = {} }) => {
 
   return (
     <div className="timeline" ref={timelineRef}>
-      <div className="timeline-central-line" style={{ top: `${lineTop}px`, height: `${lineHeight}px` }}></div>
+      <div className="timeline-central-line" style={{ '--line-top': `${lineTop}px`, '--line-height': `${lineHeight}px` }}></div>
       <div className="timeline-items">
         <div className="timeline-item">
           <div className="timeline-dot"></div>

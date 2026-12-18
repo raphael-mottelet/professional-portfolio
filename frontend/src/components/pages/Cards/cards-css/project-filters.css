@@ -1,0 +1,179 @@
+/* Filtre de la section projets : cases rondes dans le style du bouton du panneau. */
+.project-filters {
+  width: 80%;
+  margin: -4% auto 1%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px 32px;
+}
+
+.project-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  user-select: none;
+  font-family: Verdana, Geneva, Tahoma, sans-serif;
+  font-size: 1.05rem;
+  color: #000000c7;
+}
+
+.project-filter input {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  border-radius: 50%;
+  background-color: #ffffff;
+  border: 2px solid #0000006c;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.404);
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+/* Le bouton blanc du toggle, qui grandit au centre quand la case est cochée. */
+.project-filter input::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 14px;
+  height: 14px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  background-color: #ffffff;
+  border: 1px solid #000000af;
+  transform: translate(-50%, -50%) scale(0);
+  transition: transform 0.3s ease;
+}
+
+.project-filter input:checked {
+  background-color: rgba(0, 128, 0, 0.521);
+}
+
+.project-filter input:checked::after {
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.project-filter:hover input {
+  border-color: #000000af;
+}
+
+.project-filter input:focus-visible {
+  outline: 3px solid #333;
+  outline-offset: 3px;
+}
+
+.project-filters-empty {
+  text-align: center;
+  font-size: 1.1rem;
+  color: #000000c7;
+  margin: 4% auto;
+  animation: project-filters-empty 0.4s ease-out;
+}
+
+@keyframes project-filters-empty {
+  from { opacity: 0; transform: translateY(10px); }
+}
+
+@media only screen and (max-width: 1300px) {
+  .project-filter {
+    font-size: 1rem;
+  }
+}
+
+@media only screen and (max-width: 750px) {
+  /* Deux colonnes, à côté du panneau latéral quand il est ouvert (comme la formation). */
+  .project-filters {
+    width: 100%;
+    margin: 0 auto 20px;
+    padding: 0 10px 0 60px;
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: repeat(2, max-content);
+    gap: 10px 24px;
+    transition: padding-left 0.5s ease;
+  }
+
+  .shift-left .project-filters {
+    padding-left: 10px;
+  }
+
+  .project-filter {
+    font-size: 14px;
+    gap: 8px;
+  }
+
+  .project-filter input {
+    width: 20px;
+    height: 20px;
+  }
+
+  .project-filter input::after {
+    width: 12px;
+    height: 12px;
+  }
+}
+
+/* Fiches filtrées (ProjectFilters.jsx) : celles qui sortent s'effacent sur place,
+   les autres glissent vers leur nouvelle place, celles qui reviennent apparaissent. */
+.project-card.is-filtered-out {
+  animation: project-card-filtered-out 250ms ease-in forwards;
+}
+
+.project-card.is-filtered-in {
+  animation: project-card-filtered-in 400ms ease-out 150ms backwards;
+}
+
+/* Même courbe que l'agrandissement des fiches au survol. */
+.project-card.is-filter-moving {
+  animation: project-card-filter-moving 450ms linear(0, 0.04 15%, 0.118 26%, 0.228 37%, 0.51 47%, 0.756 58%, 0.896 68%, 0.968 79%, 0.996 90%, 1);
+}
+
+@keyframes project-card-filtered-out {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+}
+
+@keyframes project-card-filtered-in {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* --filter-move-x et --filter-move-y : écart entre l'ancienne et la nouvelle place, mesuré par le JS. */
+@keyframes project-card-filter-moving {
+  from {
+    transform: translate(var(--filter-move-x), var(--filter-move-y));
+  }
+  to {
+    transform: translate(0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .project-card.is-filtered-out,
+  .project-card.is-filtered-in,
+  .project-card.is-filter-moving,
+  .project-filter input,
+  .project-filter input::after,
+  .project-filters-empty {
+    transition: none;
+    animation: none;
+  }
+}

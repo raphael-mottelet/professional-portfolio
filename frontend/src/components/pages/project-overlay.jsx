@@ -38,12 +38,13 @@ const ProjectOverlay = ({ projects, isVisible }) => {
     const root = document.documentElement;
     const behind = overlayRef.current.parentElement.querySelectorAll(':scope > .content-container, :scope > footer');
     const scrollbar = window.innerWidth - root.clientWidth;
-    root.style.overflow = 'hidden';
-    document.body.style.paddingRight = `${scrollbar}px`;
+    // Styles dans pages-style/project-open-animation.css.
+    root.style.setProperty('--scrollbar-width', `${scrollbar}px`);
+    root.classList.add('project-overlay-open');
     behind.forEach(element => { element.inert = true; });
     return () => {
-      root.style.overflow = '';
-      document.body.style.paddingRight = '';
+      root.classList.remove('project-overlay-open');
+      root.style.removeProperty('--scrollbar-width');
       behind.forEach(element => { element.inert = false; });
     };
   }, [project]);
@@ -56,7 +57,7 @@ const ProjectOverlay = ({ projects, isVisible }) => {
     overlay.querySelector('.project-page-close').focus({ preventScroll: true });
     return () => {
       if (!card) return;
-      card.style.visibility = '';
+      card.classList.remove('is-open-in-page');
       card.querySelector('.project-card-open').focus({ preventScroll: true });
     };
     // Une seule fois par ouverture, pas à chaque rafraîchissement des données.

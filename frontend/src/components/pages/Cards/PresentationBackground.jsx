@@ -10,16 +10,8 @@ const ease = (value) => (value < 0.5 ? 4 * value ** 3 : 1 - (-2 * value + 2) ** 
 const STRIPS = 7;
 const STAGGER = 0.45;
 
-// Profondeur des plans : plus un plan est proche, plus il grandit quand on avance.
-// origin est le point vers lequel on avance, en fraction de l'écran.
-const PLANES = {
-  flat: { zoom: 0.45, origin: [0.5, 0.5] },
-  back: { zoom: 0.1, origin: [0.5, 0.35] },
-  middle: { zoom: 0.55, origin: [0.5, 1] },
-  front: { zoom: 1.1, origin: [0.6, 1] },
-};
-// Avec plusieurs photos, chaque scène est plus courte : le mouvement est moins ample.
-const AMPLITUDE = { 1: 1, 2: 0.7, 3: 0.55 };
+// Les styles de cette animation sont dans cards-css/presentation-scroll-animation.css :
+// ce fichier ne fait que calculer l'avancement du défilement et le donner au CSS.
 
 // Couleur de page accordée à une photo : sa teinte moyenne, en version claire et douce.
 const getTone = (image) => {
@@ -51,54 +43,30 @@ const getTone = (image) => {
   return `#${channel(0)}${channel(8)}${channel(4)}`;
 };
 
-// La photo s'ouvre en bandes qui se retirent tour à tour vers le haut et vers le bas.
-const getStripsClip = (exit) => {
-  const top = [];
-  const bottom = [];
+// La photo s'ouvre en bandes qui se retirent tour à tour vers le haut et vers le bas :
+// avancement de chaque bande, de 0 à 100 (le polygone est dessiné par le CSS).
+const setStrips = (element, exit) => {
   for (let i = 0; i < STRIPS; i++) {
-    const local = 100 * ease(clamp((exit - (i / (STRIPS - 1)) * STAGGER) / (1 - STAGGER)));
-    const [from, to] = i % 2 ? [local, 100] : [0, 100 - local];
-    const left = (100 * i) / STRIPS;
-    const right = (100 * (i + 1)) / STRIPS;
-    top.push(`${left}% ${from}%`, `${right}% ${from}%`);
-    bottom.unshift(`${right}% ${to}%`, `${left}% ${to}%`);
+    element.style.setProperty(`--strip-${i}`, 100 * ease(clamp((exit - (i / (STRIPS - 1)) * STAGGER) / (1 - STAGGER))));
   }
-  return `polygon(${[...top, ...bottom].join(', ')})`;
 };
 
-// Un plan : la photo entière, ou seulement la partie opaque de sa découpe.
-// Il est dessiné à sa taille finale puis réduit, pour rester net quand on avance.
-const Plane = ({ photo, kind, cutout, amplitude, onLoad, imageRef }) => {
-  const { zoom, origin: [x, y] } = PLANES[kind];
-  const max = 1 + zoom * amplitude;
-  const mask = cutout && `url("${toImageUrl(cutout)}")`;
-  return (
-    <img
-      className="presentation-plane"
-      data-max={max}
-      src={toImageUrl(photo.image)}
-      alt=""
-      crossOrigin="anonymous"
-      ref={imageRef}
-      onLoad={onLoad}
-      style={{
-        width: `${100 * max}%`,
-        height: `${100 * max}%`,
-        left: `${-100 * (max - 1) * x}%`,
-        top: `${-100 * (max - 1) * y}%`,
-        transformOrigin: `${100 * x}% ${100 * y}%`,
-        transform: `scale(${1 / max})`,
-        objectPosition: photo.framing,
-        ...(mask && {
-          maskImage: mask,
-          WebkitMaskImage: mask,
-          maskPosition: photo.framing,
-          WebkitMaskPosition: photo.framing,
-        }),
-      }}
-    />
-  );
-};
+// Un plan : la photo entière (plane-flat ou plane-back), ou seulement la partie opaque de sa découpe.
+// Sa profondeur, son cadrage et son masque sont dans le CSS ; seules les adresses des images viennent d'ici.
+const Plane = ({ photo, kind, cutout, onLoad, imageRef }) => (
+  <img
+    className={`presentation-plane plane-${kind} ${cutout ? 'with-cutout' : ''}`}
+    src={toImageUrl(photo.image)}
+    alt=""
+    crossOrigin="anonymous"
+    ref={imageRef}
+    onLoad={onLoad}
+    style={{
+      ...(photo.framing && { '--framing': photo.framing }),
+      ...(cutout && { '--cutout': `url("${toImageUrl(cutout)}")` }),
+    }}
+  />
+);
 
 // Fond d'écran animé par le défilement, à partir d'une, deux ou trois photos.
 // On avance dans chaque photo, plan par plan si elle est découpée, puis elle s'ouvre
@@ -109,16 +77,12 @@ const PresentationBackground = ({ photos, title, onTone, children }) => {
   const layerRef = useRef(null);
   const [ready, setReady] = useState(false);
   const count = photos.length;
-  const amplitude = AMPLITUDE[count] ?? AMPLITUDE[3];
 
   useEffect(() => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const track = trackRef.current;
     const layer = layerRef.current;
-    const scenes = [...layer.querySelectorAll('.presentation-photo')].map(element => ({
-      element,
-      planes: [...element.querySelectorAll('.presentation-plane')].map(image => ({ image, max: Number(image.dataset.max) })),
-    }));
+    const scenes = [...layer.querySelectorAll('.presentation-photo')];
     const backTitle = layer.querySelector('.presentation-back-title');
     const steps = [...track.querySelectorAll('.presentation-step')];
     let frame = null;
@@ -129,32 +93,26 @@ const PresentationBackground = ({ photos, title, onTone, children }) => {
       const end = Math.max(1, track.offsetHeight - height * 1.3);
       const length = end / count;
 
-      scenes.forEach(({ element, planes }, index) => {
+      scenes.forEach((element, index) => {
         const last = index === count - 1;
         const duration = last ? height * 0.95 : Math.min(height * 0.9, length * 0.6);
         const exitStart = last ? end : (index + 1) * length - duration;
         const exit = clamp((scrolled - exitStart) / duration);
         const start = index === 0 ? 0 : index * length - duration;
         const visible = exit < 1 && (index === 0 || scrolled >= start - duration * 0.5);
-        element.style.visibility = visible ? 'visible' : 'hidden';
+        element.classList.toggle('is-hidden', !visible);
         if (!visible) return;
 
-        if (reduced) {
-          element.style.opacity = 1 - exit;
-          return;
-        }
-        const life = clamp((scrolled - start) / (exitStart + duration - start));
-        planes.forEach(({ image, max }) => {
-          image.style.transform = `scale(${(1 + (max - 1) * life) / max})`;
-        });
-        element.style.clipPath = exit > 0 ? getStripsClip(exit) : '';
+        // --life : avancée dans la photo ; --exit : ouverture sur la suivante.
+        element.style.setProperty('--life', clamp((scrolled - start) / (exitStart + duration - start)));
+        element.style.setProperty('--exit', exit);
+        element.classList.toggle('is-leaving', exit > 0);
+        if (exit > 0) setStrips(element, exit);
       });
 
       // Le titre descend et disparaît derrière le plan moyen.
       if (backTitle) {
-        const sink = clamp(scrolled / (height * 1.1));
-        backTitle.style.transform = reduced ? '' : `translateY(${30 * sink ** 1.4}vh) scale(${1 - 0.12 * sink})`;
-        backTitle.style.opacity = 1 - clamp((sink - 0.75) / 0.25);
+        backTitle.style.setProperty('--sink', clamp(scrolled / (height * 1.1)));
       }
 
       // Les étapes restent à l'écran, et se relaient.
@@ -164,12 +122,10 @@ const PresentationBackground = ({ photos, title, onTone, children }) => {
         const inside = clamp(-rect.top / hold);
         const enter = index === 0 ? 1 : clamp(1 - rect.top / (height * 0.55));
         const leave = clamp((inside - 0.6) / 0.4);
-        const content = step.firstElementChild.firstElementChild;
-        content.style.opacity = enter * (1 - leave);
-        content.style.visibility = enter * (1 - leave) > 0.01 ? 'visible' : 'hidden';
-        if (!reduced) {
-          content.style.transform = `translateY(${8 * (1 - enter) - 10 * leave}vh) scale(${1 - 0.06 * (1 - enter) + 0.06 * leave})`;
-        }
+        const content = step.querySelector('.presentation-step-content');
+        content.style.setProperty('--enter', enter);
+        content.style.setProperty('--leave', leave);
+        content.classList.toggle('is-hidden', enter * (1 - leave) <= 0.01);
       });
     };
 
@@ -217,13 +173,13 @@ const PresentationBackground = ({ photos, title, onTone, children }) => {
 
   return (
     // Avec trois photos, la page s'allonge pour laisser à chacune le temps d'exister.
-    <div className="presentation-track" ref={trackRef} style={{ '--length': Math.max(1, count / 2.5) }}>
+    <div className="presentation-track" ref={trackRef} data-photos={count} style={{ '--photo-count': count }}>
       <div className={`presentation-background ${ready ? 'ready' : ''}`} ref={layerRef}>
         {photos.map((photo, index) => {
           const layered = photo.cutout_middle || photo.cutout_front;
-          const shared = { photo, amplitude };
+          const shared = { photo };
           return (
-            <div key={photo.id} className="presentation-photo" style={{ zIndex: count - index }}>
+            <div key={photo.id} className="presentation-photo" style={{ '--photo-index': index }}>
               <Plane
                 {...shared}
                 kind={layered ? 'back' : 'flat'}

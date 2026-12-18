@@ -1,4 +1,5 @@
 from django.core.exceptions import ValidationError
+from colorfield.fields import ColorField
 from django.db import models
 from django.db.models.signals import post_delete, post_save
 from django.dispatch import receiver
@@ -19,7 +20,59 @@ class Presentation(models.Model):
     def __str__(self):
         return self.title
 
-class PresentationPhoto(models.Model):
+class SiteColors(models.Model):
+    """Une seule ligne : couleurs de fond de l'accueil, qui se fondent l'une dans l'autre au défilement."""
+    experience = ColorField('expériences', blank=True, default='', help_text="Vide : reprend automatiquement la couleur de la photo. Sinon, le fond part de la couleur de la photo et glisse vers celle-ci.")
+    formation = ColorField('formations', default='#00D49E')
+    projets = ColorField('projets', default='#B8A9C9')
+    social = ColorField('réseaux sociaux', default='#F6E58D')
+    project_page = ColorField("page d'un projet", default='#F3C9A5')
+
+    class Meta:
+        verbose_name = 'couleurs du site'
+        verbose_name_plural = 'couleurs du site'
+
+    def __str__(self):
+        return 'Couleurs du site'
+
+    def save(self, *args, **kwargs):
+        # #FA0 devient #FFAA00 : le site calcule ses fondus sur six chiffres.
+        for field in self._meta.fields:
+            value = getattr(self, field.name)
+            if isinstance(field, ColorField) and len(value) == 4:
+                setattr(self, field.name, '#' + ''.join(c * 2 for c in value[1:]))
+        super().save(*args, **kwargs)
+
+    @classmethod
+    def load(cls):
+        return cls.objects.first() or cls()
+
+
+class Watermarked(models.Model):
+    """Image qui peut recevoir le filigrane. Il fait alors partie du fichier : l'image sans filigrane n'est pas gardée."""
+    WATERMARK_HELP = "Écrit votre nom sur l'image dès l'envoi. Définitif : pour le retirer, renvoyer la photo d'origine."
+    watermark = models.BooleanField('filigrane', default=False, help_text=WATERMARK_HELP)
+    has_watermark = models.BooleanField(default=False, editable=False)
+
+    class Meta:
+        abstract = True
+
+    def clean(self):
+        super().clean()
+        if self.has_watermark and not self.watermark and self.image and self.image._committed:
+            raise ValidationError({'watermark': "Le filigrane fait déjà partie de l'image. Pour le retirer, renvoyer la photo d'origine."})
+
+    def prepare_image(self, optimize):
+        """optimize(file, marked) : appelé pour un nouvel envoi, ou si le filigrane est demandé après coup."""
+        if not self.image:
+            return
+        is_new = not self.image._committed
+        if is_new or (self.watermark and not self.has_watermark):
+            self.image = optimize(self.image, self.watermark)
+            self.has_watermark = self.watermark
+
+
+class PresentationPhoto(Watermarked):
     """Photo du fond d'écran animé au défilement, dans la partie présentation."""
     FRAMING_CHOICES = [
         ('center', 'Centre'),
@@ -34,6 +87,7 @@ class PresentationPhoto(models.Model):
     cutout_middle = models.ImageField('découpe du plan moyen', upload_to='presentation_photos/', blank=True, validators=[validate_photo_size], help_text="Facultatif. PNG de même proportion que la photo : opaque sur le plan à détacher (des montagnes, par exemple), transparent ailleurs. Le titre passe derrière ce plan.")
     cutout_front = models.ImageField('découpe du premier plan', upload_to='presentation_photos/', blank=True, validators=[validate_photo_size], help_text='Facultatif. Même principe, pour ce qui est le plus proche (des arbres, une personne...).')
     order = models.PositiveSmallIntegerField('ordre', default=0, help_text='Les photos défilent du plus petit au plus grand.')
+    watermark = models.BooleanField('filigrane', default=True, help_text=Watermarked.WATERMARK_HELP)
 
     class Meta:
         ordering = ['order', 'id']
@@ -43,23 +97,29 @@ class PresentationPhoto(models.Model):
     def __str__(self):
         return f'Photo {self.order}'
 
-    FILES = {'image': optimize_photo, 'cutout_middle': optimize_cutout, 'cutout_front': optimize_cutout}
+    CUTOUTS = ('cutout_middle', 'cutout_front')
 
     def clean(self):
         super().clean()
-        for name in ('cutout_middle', 'cutout_front'):
+        for name in self.CUTOUTS:
             cutout = getattr(self, name)
             if cutout and self.image and not same_shape(self.image, cutout):
                 raise ValidationError({name: "Cette découpe n'a pas les mêmes proportions que la photo : elles ne se superposeraient pas."})
 
     def save(self, *args, **kwargs):
         old = PresentationPhoto.objects.filter(pk=self.pk).first() if self.pk else None
-        for name, optimize in self.FILES.items():
+        if old and self.image and not self.image._committed:
+            # Nouvelle photo : les découpes de l'ancienne ne lui correspondent plus.
+            for name in self.CUTOUTS:
+                if getattr(self, name) == getattr(old, name):
+                    setattr(self, name, '')
+        self.prepare_image(lambda file, marked: optimize_photo(file, self.framing if marked else None))
+        for name in self.CUTOUTS:
             file = getattr(self, name)
             if file and not file._committed:
-                setattr(self, name, optimize(file))
+                setattr(self, name, optimize_cutout(file))
         super().save(*args, **kwargs)
-        for name in self.FILES:
+        for name in ('image', *self.CUTOUTS):
             file = getattr(old, name, None)
             if file and file.name != getattr(self, name).name:
                 file.delete(save=False)
@@ -68,7 +128,7 @@ class PresentationPhoto(models.Model):
 @receiver(post_delete, sender=PresentationPhoto)
 def delete_photo_file(sender, instance, **kwargs):
     """Retirer une photo libère aussi la place qu'elle occupe sur le disque."""
-    for name in PresentationPhoto.FILES:
+    for name in ('image', *PresentationPhoto.CUTOUTS):
         file = getattr(instance, name)
         if file:
             file.delete(save=False)
@@ -133,6 +193,11 @@ class Project(models.Model):
     techs = models.CharField(max_length=500, blank=True, help_text='Saisie rapide, séparée par des virgules : chaque nom devient une étiquette. Se met à jour seul quand les technologies ci-dessous changent.')
     technologies = models.ManyToManyField(Technology, blank=True, related_name='projects', verbose_name='technologies', help_text="Étiquettes de la fiche. Taper un nom pour le chercher, ou « + » pour l'ajouter.")
     github = models.URLField(blank=True, null=True)
+    # Cases du filtre de la section projets.
+    deployed = models.BooleanField('déployé', default=False, help_text='Le projet est en ligne.')
+    git_repo = models.BooleanField('repo Git', default=False, help_text='Le code est sur un dépôt Git.')
+    personal = models.BooleanField('projet personnel', default=False)
+    company = models.BooleanField('projet en entreprise', default=False)
 
     def __str__(self):
         return self.name
@@ -160,7 +225,7 @@ class Project(models.Model):
             self.save(update_fields=['techs'])
 
 
-class ProjectImage(models.Model):
+class ProjectImage(Watermarked):
     """Image de la galerie d'un projet."""
     KIND_CHOICES = [
         ('preview', 'Aperçu'),
@@ -186,8 +251,7 @@ class ProjectImage(models.Model):
 
     def save(self, *args, **kwargs):
         old = ProjectImage.objects.filter(pk=self.pk).first() if self.pk else None
-        if self.image and not self.image._committed:
-            self.image = optimize_gallery(self.image)
+        self.prepare_image(optimize_gallery)
         super().save(*args, **kwargs)
         if old and old.image.name != self.image.name:
             old.image.delete(save=False)

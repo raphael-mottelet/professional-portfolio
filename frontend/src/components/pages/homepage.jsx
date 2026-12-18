@@ -1,9 +1,10 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Navbar from './navbar';
 import LateralPanel from './lateral_panel';
 import { fetchList } from '../../lib/api';
+import { useSectionColors, withTone } from '../../lib/colors';
 import { useLanguage } from '../../lib/language';
 import { goTo, setSearchContent } from '../../lib/search';
 import { usePanel } from '../../lib/use-panel';
@@ -12,20 +13,14 @@ import ExperienceCard from './Cards/ExperienceCard';
 import PresentationCard from './Cards/PresentationCard';
 import EducationCard from './Cards/EducationCard';
 import ProjectCard from './Cards/ProjectCard';
+import ProjectFilters from './Cards/ProjectFilters';
 import SocialCard from './Cards/SocialLinksCard';
 import Footer from './footer';
 import ProjectOverlay from './project-overlay';
 
-export const sectionColors = {
-  presentation: '#80c77a',
-  experience: '#80c77a',
-  formation: '#00d49e',
-  projets: '#b8a9c9',
-  social: '#f6e58d'
-};
-
 function Homepage() {
   const { t } = useLanguage();
+  const sectionColors = useSectionColors();
   const [experiences, setExperiences] = useState([]);
   const [education, setEducation] = useState([]);
   const [projects, setProjects] = useState([]);
@@ -116,8 +111,8 @@ function Homepage() {
   };
 
   const handleTone = (tone) => {
-    // La photo s'ouvre sur sa propre teinte, puis le fondu reprend vers les couleurs d'origine.
-    colorsRef.current = { ...sectionColors, presentation: tone, experience: tone };
+    // La photo s'ouvre sur sa propre teinte, puis le fondu reprend vers les couleurs des sections.
+    colorsRef.current = withTone(sectionColors, tone);
     handleScroll();
   };
 
@@ -146,7 +141,7 @@ function Homepage() {
   }, [loaded, hasBackground]);
 
   return (
-    <div className={`homepage-container with-nav-reveal ${panelClass}`} style={{ backgroundColor }} ref={containerRef}>
+    <div className={`homepage-container with-nav-reveal ${panelClass}`} style={{ '--page-color': backgroundColor }} ref={containerRef}>
       <Navbar togglePanel={handleTogglePanel} isVisible={panelVisible} />
       <LateralPanel isVisible={panelVisible} />
       <div className={`content-container ${panelVisible ? '' : 'shift-left'}`}>
@@ -171,15 +166,20 @@ function Homepage() {
 
 export const Section = ({ title, id, data = [], component: CardComponent, className = '', ...cardProps }) => {
   const { localize } = useLanguage();
+  const localized = useMemo(() => data.map(localize), [data, localize]);
 
   return (
     <div className={`section-container ${className}`} id={id}>
       <h1>{title}</h1>
-      <div className="card-container">
-        {data.map(item => (
-          <CardComponent key={item.id} data={localize(item)} {...cardProps} />
-        ))}
-      </div>
+      {id === 'projets' ? (
+        <ProjectFilters data={localized} component={CardComponent} cardProps={cardProps} />
+      ) : (
+        <div className="card-container">
+          {data.map(item => (
+            <CardComponent key={item.id} data={localize(item)} {...cardProps} />
+          ))}
+        </div>
+      )}
     </div>
   );
 };

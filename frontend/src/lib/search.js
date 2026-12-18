@@ -189,10 +189,18 @@ export const goTo = (key, behavior = 'smooth') => {
   const isCard = key.includes('-');
   target.scrollIntoView({ behavior, block: isCard && target.offsetHeight < window.innerHeight * 0.8 ? 'center' : 'start' });
   if (!isCard) return;
-  const flash = () => target.animate(
-    [0, 1, 1, 0].map(opacity => ({ outline: `3px solid rgba(0, 0, 0, ${opacity * 0.75})`, outlineOffset: '6px' })),
-    { duration: 1800, easing: 'ease-in-out' },
-  );
+  // Le cadre est dessiné par .search-highlight, dans pages-style/search.css.
+  const flash = () => {
+    target.classList.remove('search-highlight');
+    void target.offsetWidth;
+    target.classList.add('search-highlight');
+    const handleEnd = (event) => {
+      if (event.animationName !== 'search-highlight') return;
+      target.classList.remove('search-highlight');
+      target.removeEventListener('animationend', handleEnd);
+    };
+    target.addEventListener('animationend', handleEnd);
+  };
   // Attend la fin du défilement ; certains navigateurs ne la signalent pas.
   let done = false;
   const once = () => {
