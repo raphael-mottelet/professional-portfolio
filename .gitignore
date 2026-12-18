@@ -25,3 +25,6 @@ venv/
 # Configuration locale (secrets)
 /.env
 .env
+
+# Base de géolocalisation des adresses IP : téléchargée au démarrage du backend
+geoip/

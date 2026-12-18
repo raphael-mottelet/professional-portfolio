@@ -27,15 +27,16 @@ COPY . .
 # (clé factice : elle ne sert qu'à cette étape et n'est pas conservée)
 RUN DJANGO_SECRET_KEY=build-only python manage.py collectstatic --noinput
 
-# Utilisateur non root ; il n'écrit que dans les médias et les modèles
-RUN useradd --create-home --uid 1000 app && mkdir -p media translation_models llm_models && chown app media translation_models llm_models
+# Utilisateur non root ; il n'écrit que dans les médias, les modèles et la base de géolocalisation
+RUN useradd --create-home --uid 1000 app && mkdir -p media translation_models llm_models geoip && chown app media translation_models llm_models geoip
 USER app
 
 # Exposer le port
 EXPOSE 8000
 
-# Migrations et compte administrateur, puis en arrière-plan les traductions (modèles téléchargés la première fois) et
-# le modèle de l'agent, pendant que l'application démarre
+# Migrations et compte administrateur, puis en arrière-plan les traductions (modèles téléchargés la première fois),
+# la base de géolocalisation (téléchargée si absente ou vieille d'un mois) et le modèle de l'agent, pendant que
+# l'application démarre
 # (plusieurs fils : sinon une connexion inactive bloque toutes les autres ; keep-alive plus long que celui de Next.js,
 # qui réutiliserait sinon une connexion déjà fermée)
-CMD ["sh", "-c", "python manage.py migrate --noinput && python manage.py ensure_superuser && { (python manage.py download_translation_models; python manage.py translate_content) & python manage.py run_llm & exec gunicorn --threads 8 --keep-alive 30 --bind 0.0.0.0:8000 backend.wsgi:application; }"]
+CMD ["sh", "-c", "python manage.py migrate --noinput && python manage.py ensure_superuser && { (python manage.py download_translation_models; python manage.py translate_content) & python manage.py download_geoip & python manage.py run_llm & exec gunicorn --threads 8 --keep-alive 30 --bind 0.0.0.0:8000 backend.wsgi:application; }"]

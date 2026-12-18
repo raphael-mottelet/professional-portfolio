@@ -123,8 +123,8 @@ def generate(question, language, options, passages, found, covered, exchanges):
         text, reason = write(asked, question, exchanges, complete(found, english), covered, 'en')
         if not text:
             return None, reason
-        translated = engine.translate(text, 'en', 'fr')
-        if guard.check_translation(text, translated, passages):
+        translated = translate_checked(text, 'en', 'fr', passages)
+        if translated:
             return Result({'fr': translated, 'en': text}, AgentQuestion.MODEL, reason, (asked, text)), ''
         # La traduction a abîmé un nom ou un nombre : réponse directe en français.
     text, reason = write(question, question, exchanges, complete(found, passages), covered, language)
@@ -138,8 +138,27 @@ def translate_answer(text, language, options):
     other = 'en' if language == 'fr' else 'fr'
     if not engine.is_available(language, other):
         return {}
-    translated = engine.translate(text, language, other)
-    return {other: translated} if guard.check_translation(text, translated, collect(options, other)) else {}
+    translated = translate_checked(text, language, other, collect(options, other))
+    return {other: translated} if translated else {}
+
+
+def translate_checked(text, source, target, passages):
+    """Traduction qui garde noms et nombres, ou None.
+
+    Si la traduction directe abîme un nom (« Bachelor » devenu « baccalauréat »), les noms connus du contexte sont
+    mis de côté pendant une seconde traduction, puis remis en place.
+    """
+    translated = engine.translate(text, source, target)
+    if guard.check_translation(text, translated, passages):
+        return translated
+    protected, names = guard.protect_names(text, passages)
+    if not names:
+        return None
+    translated = guard.restore_names(engine.translate(protected, source, target), names)
+    # Un texte rendu tel quel n'est pas une traduction.
+    if not translated or translated == text or not guard.check_translation(text, translated, passages):
+        return None
+    return translated
 
 
 def write(asked, question, exchanges, notes, covered, language):

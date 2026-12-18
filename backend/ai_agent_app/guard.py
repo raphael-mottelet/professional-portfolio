@@ -132,6 +132,33 @@ def check_answer(answer, passages, question=''):
     return ' '.join(kept), reason
 
 
+# Repère qui remplace un nom pendant la traduction : le traducteur le recopie tel quel.
+PLACEHOLDER = 'ZXQ{}'
+
+
+def protect_names(original, passages):
+    """(texte où les noms connus du contexte sont remplacés par des repères, noms remplacés dans l'ordre)."""
+    written = set(split(' '.join(f'{p.title} {p.text}' for p in passages)))
+    names = []
+    for name in get_names(original):
+        if name not in names and any(part in written and part not in STOPWORDS for part in split(name)):
+            names.append(name)
+    protected = original
+    # Les plus longs d'abord : « JavaScript » avant « Java ».
+    for index, name in sorted(enumerate(names), key=lambda item: -len(item[1])):
+        protected = re.sub(rf'(?<!\w){re.escape(name)}(?!\w)', PLACEHOLDER.format(index), protected)
+    return protected, names
+
+
+def restore_names(translated, names):
+    """Remet les noms à la place des repères ; None si un repère a été perdu ou abîmé."""
+    for index, name in enumerate(names):
+        translated, count = re.subn(rf'\b{PLACEHOLDER.format(index)}\b', lambda _: name, translated)
+        if not count:
+            return None
+    return None if PLACEHOLDER.format('') in translated else translated
+
+
 def check_translation(original, translated, passages):
     """La traduction garde-t-elle les nombres et les noms ? « Spring » ne doit pas devenir « Printemps »."""
     if sorted(re.findall(r'\d+', original)) != sorted(re.findall(r'\d+', translated)):
