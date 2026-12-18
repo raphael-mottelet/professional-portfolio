@@ -8,7 +8,7 @@ from django.contrib.admin.models import LogEntry
 from django.core.cache import cache
 from django.utils import timezone
 
-from ai_agent_app.models import AgentQuestion
+from ai_agent_app.models import AgentQuestion, AgentSettings
 
 from .models import BlockedAddress, TrafficEvent
 
@@ -29,6 +29,11 @@ def purge_logs():
     """Nombre de lignes effacées dans chaque journal."""
     limit = timezone.now() - timedelta(days=settings.LOG_RETENTION_DAYS)
     deleted = {str(model._meta.verbose_name_plural): model.objects.filter(**{f'{field}__lt': limit}).delete()[0] for model, field in LOGS}
+    # Les questions à l'agent peuvent être gardées moins longtemps (réglages de l'agent, dans l'administration).
+    days = AgentSettings.load().question_retention_days
+    if days < settings.LOG_RETENTION_DAYS:
+        name = str(AgentQuestion._meta.verbose_name_plural)
+        deleted[name] += AgentQuestion.objects.filter(created__lt=timezone.now() - timedelta(days=days)).delete()[0]
     # Les blocages temporaires terminés ne servent plus ; les blocages manuels restent.
     BlockedAddress.objects.filter(until__lt=timezone.now()).delete()
     return deleted
