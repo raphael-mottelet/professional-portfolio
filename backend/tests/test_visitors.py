@@ -194,3 +194,124 @@ def test_block_from_the_dashboard(admin):
 def test_dashboard_is_private(anonymous):
     assert anonymous.get(DASHBOARD).status_code == 302
     assert anonymous.post(DASHBOARD + 'bloquer/', {'ip': '1.1.1.1'}).status_code == 302
+
+
+# --- Carte des visiteurs et actions par adresse IP
+
+def write_geoip(path):
+    """Petite base au format de DB-IP : deux villes connues."""
+    from mmdb_writer import MMDBWriter
+    from netaddr import IPSet
+    writer = MMDBWriter(ip_version=6, ipv4_compatible=True, database_type='DBIP-City-Lite')
+    writer.insert_network(IPSet(['81.0.0.0/16']), {
+        'city': {'names': {'en': 'Paris', 'fr': 'Paris'}}, 'country': {'names': {'en': 'France', 'fr': 'France'}},
+        'location': {'latitude': 48.8566, 'longitude': 2.3522}})
+    writer.insert_network(IPSet(['8.8.8.0/24']), {
+        'city': {'names': {'en': 'Mountain View'}}, 'country': {'names': {'en': 'United States', 'fr': 'États-Unis'}},
+        'location': {'latitude': 37.386, 'longitude': -122.0838}})
+    writer.to_db_file(str(path))
+
+
+@pytest.fixture
+def geoip(settings, tmp_path):
+    from visitors_app import geo
+    settings.GEOIP_DIR = str(tmp_path)
+    write_geoip(tmp_path / geo.FILENAME)
+    geo._open.cache_clear()
+    yield geo
+    geo._open.cache_clear()
+
+
+def test_locate_reads_the_local_database(geoip):
+    assert geoip.locate('81.0.12.34') == {'city': 'Paris', 'country': 'France', 'lat': pytest.approx(48.8566), 'lon': pytest.approx(2.3522)}
+    assert geoip.describe(geoip.locate('8.8.8.8')) == 'Mountain View, États-Unis'
+    # VPN, réseau local, adresse inconnue ou invalide : pas de position.
+    for ip in ('10.8.0.2', '127.0.0.1', '192.168.1.4', '9.9.9.9', 'pas une adresse', '::1'):
+        assert geoip.locate(ip) is None
+
+
+def test_locate_without_database(settings, tmp_path):
+    from visitors_app import geo
+    settings.GEOIP_DIR = str(tmp_path)
+    assert not geo.is_available() and geo.locate('81.0.12.34') is None
+
+
+def test_dashboard_map(admin, geoip):
+    for ip in ('81.0.1.1', '81.0.2.2', '81.0.2.2', '8.8.8.8', '10.8.0.2'):
+        TrafficEvent.objects.create(kind='view', path='/', ip=ip)
+    response = admin.get(DASHBOARD, {'jours': 7})
+    world = response.context['map']
+    assert not world['missing'] and world['located'] == 3 and world['unlocated'] == 1
+    paris = world['points'][0]
+    assert (paris['label'], paris['ips'], paris['total']) == ('Paris, France', 2, 3)
+    # Projection équirectangulaire 1000 x 500.
+    assert paris['x'] == pytest.approx((2.3522 + 180) / 360 * 1000, abs=0.1) and paris['y'] == pytest.approx((90 - 48.8566) / 180 * 500, abs=0.1)
+    page = response.content.decode()
+    assert '<svg class="monde"' in page and 'Paris, France : 2 adresses, 3 actions' in page and 'IP Geolocation by DB-IP' in page
+    # Les visualisations existantes sont toujours là.
+    assert 'Adresses IP, de la plus récente à la plus ancienne' in page and 'Derniers événements' in page
+
+
+def test_dashboard_map_without_database(admin, settings, tmp_path):
+    settings.GEOIP_DIR = str(tmp_path)
+    TrafficEvent.objects.create(kind='view', path='/', ip='81.0.1.1')
+    page = admin.get(DASHBOARD).content.decode()
+    assert 'Base de géolocalisation absente' in page and '<svg class="monde"' not in page
+
+
+def test_actions_in_order_or_by_address(admin, geoip):
+    now = timezone.now()
+    for minutes, ip, path in ((3, '81.0.1.1', '/a'), (2, '8.8.8.8', '/b'), (1, '81.0.1.1', '/c')):
+        TrafficEvent.objects.create(kind='view', path=path, ip=ip, created=now - timedelta(minutes=minutes))
+    actions = admin.get(DASHBOARD).context['actions']
+    assert [(row.ip, row.path, row.place) for row in actions['rows']] == [
+        ('81.0.1.1', '/c', 'Paris, France'), ('8.8.8.8', '/b', 'Mountain View, États-Unis'), ('81.0.1.1', '/a', 'Paris, France')]
+    response = admin.get(DASHBOARD, {'jours': 30, 'par_ip': 1})
+    groups = response.context['actions']['groups']
+    assert [(g['ip'], [e.path for e in g['events']]) for g in groups] == [('81.0.1.1', ['/c', '/a']), ('8.8.8.8', ['/b'])]
+    page = response.content.decode()
+    # Le choix d'affichage est gardé quand on change de période.
+    assert 'href="?jours=7&amp;par_ip=1"' in page and 'Classées par adresse IP' in page
+
+
+def test_download_geoip(settings, tmp_path, monkeypatch):
+    import gzip
+    import io
+    from visitors_app import geo
+    from visitors_app.management.commands import download_geoip
+    settings.GEOIP_DIR = str(tmp_path / 'geoip')
+    source = tmp_path / 'source.mmdb'
+    write_geoip(source)
+    asked = []
+
+    def fake_urlopen(request, timeout):
+        asked.append(request.full_url)
+        if len(asked) == 1:
+            raise download_geoip.urllib.error.HTTPError(request.full_url, 404, 'absent', {}, None)
+        return io.BytesIO(gzip.compress(source.read_bytes()))
+    monkeypatch.setattr(download_geoip.urllib.request, 'urlopen', fake_urlopen)
+    from datetime import date
+    monkeypatch.setattr(download_geoip, 'date', type('D', (), {'today': staticmethod(lambda: date(2027, 1, 5))}))
+    call_command('download_geoip')
+    # La base du mois n'est pas encore publiée : celle du mois précédent est prise.
+    assert asked == [download_geoip.URL.format(year=2027, month=1), download_geoip.URL.format(year=2026, month=12)]
+    geo._open.cache_clear()
+    assert geo.locate('81.0.1.1')['city'] == 'Paris'
+    # Récente : pas de nouveau téléchargement.
+    call_command('download_geoip')
+    assert len(asked) == 2
+
+
+def test_download_geoip_keeps_a_working_database(settings, tmp_path, monkeypatch):
+    import gzip
+    import io
+    from django.core.management.base import CommandError
+    from visitors_app import geo
+    from visitors_app.management.commands import download_geoip
+    settings.GEOIP_DIR = str(tmp_path)
+    write_geoip(tmp_path / geo.FILENAME)
+    before = (tmp_path / geo.FILENAME).read_bytes()
+    monkeypatch.setattr(download_geoip.urllib.request, 'urlopen', lambda request, timeout: io.BytesIO(gzip.compress(b'pas une base')))
+    with pytest.raises(CommandError):
+        call_command('download_geoip', force=True)
+    assert (tmp_path / geo.FILENAME).read_bytes() == before and not list(tmp_path.glob('*.part'))

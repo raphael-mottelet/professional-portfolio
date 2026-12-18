@@ -46,6 +46,7 @@ services:
       - ./media:/app/media
       - ./translation_models:/app/translation_models
       - ./llm_models:/app/llm_models
+      - ./geoip:/app/geoip
     ports:
       - "127.0.0.1:8000:8000"  # Pour nginx, qui réserve l'administration au VPN
     depends_on:

@@ -11,12 +11,18 @@ from django.template.response import TemplateResponse
 from django.urls import path, reverse
 from django.utils import timezone
 
+from . import geo
 from .models import BlockedAddress, TrafficDashboard, TrafficEvent
 from .network import get_client_ip
 
 PARIS = ZoneInfo('Europe/Paris')
 PERIODS = [(1, "Aujourd'hui"), (7, '7 jours'), (30, '30 jours'), (90, '90 jours')]
 VIEW, CLICK, ROBOT = Q(kind=TrafficEvent.VIEW), Q(kind=TrafficEvent.CLICK), Q(kind=TrafficEvent.ROBOT)
+# Carte : projection équirectangulaire, comme le fond de carte (templates/admin/visitors_app/world-countries.html).
+MAP_WIDTH, MAP_HEIGHT = 1000, 500
+# Adresses placées sur la carte, et actions du tableau par adresse.
+MAP_ADDRESSES = 2000
+ACTIONS = 300
 
 
 def block(request, addresses):
@@ -64,6 +70,7 @@ class TrafficDashboardAdmin(admin.ModelAdmin):
         if not self.has_view_permission(request):
             raise PermissionDenied
         days = self.get_days(request.GET)
+        grouped = request.GET.get('par_ip') == '1'
         today = timezone.now().astimezone(PARIS).date()
         first = today - timedelta(days=days - 1)
         events = TrafficEvent.objects.filter(created__gte=datetime.combine(first, time.min, PARIS))
@@ -92,9 +99,53 @@ class TrafficDashboardAdmin(admin.ModelAdmin):
             'referrers': self.share(events.filter(VIEW).exclude(referrer='').values('referrer').annotate(total=Count('id')).order_by('-total')[:10], 'referrer'),
             'addresses': addresses,
             'recent': events[:30],
+            'map': self.world_map(events),
+            'grouped': grouped,
+            'actions': self.action_table(events, grouped),
             'retention': settings.LOG_RETENTION_DAYS,
             'paris': PARIS,
         })
+
+    @staticmethod
+    def world_map(events):
+        """Points de la carte : un par lieu, plus gros quand il regroupe plus d'adresses."""
+        if not geo.is_available():
+            return {'missing': True}
+        places, unlocated = {}, 0
+        for row in events.values('ip').annotate(total=Count('id')).order_by('-total')[:MAP_ADDRESSES]:
+            place = geo.locate(row['ip'])
+            if not place:
+                unlocated += 1
+                continue
+            key = (round(place['lat'], 1), round(place['lon'], 1))
+            point = places.setdefault(key, {'label': geo.describe(place) or 'Lieu inconnu', 'lat': place['lat'], 'lon': place['lon'], 'ips': 0, 'total': 0})
+            point['ips'] += 1
+            point['total'] += row['total']
+        points = []
+        for point in sorted(places.values(), key=lambda p: -p['ips']):
+            points.append({
+                **point,
+                'x': round((point['lon'] + 180) / 360 * MAP_WIDTH, 1),
+                'y': round((90 - point['lat']) / 180 * MAP_HEIGHT, 1),
+                'r': round(min(16, 3 + 2.5 * point['ips'] ** 0.5), 1),
+            })
+        # Les plus gros points d'abord : les petits restent visibles et survolables par-dessus.
+        return {'missing': False, 'points': points, 'located': sum(p['ips'] for p in points), 'unlocated': unlocated}
+
+    @staticmethod
+    def action_table(events, grouped):
+        """Dernières actions, dans l'ordre, ou classées par adresse IP (la plus récemment active d'abord)."""
+        rows = list(events[:ACTIONS])
+        places = {ip: geo.describe(geo.locate(ip)) for ip in {row.ip for row in rows}}
+        for row in rows:
+            row.place = places[row.ip]
+        if not grouped:
+            return {'rows': rows, 'limit': ACTIONS, 'full': len(rows) == ACTIONS}
+        groups = {}
+        for row in rows:
+            group = groups.setdefault(row.ip, {'ip': row.ip, 'place': row.place, 'last': row.created, 'events': []})
+            group['events'].append(row)
+        return {'groups': list(groups.values()), 'limit': ACTIONS, 'full': len(rows) == ACTIONS}
 
     @staticmethod
     def share(rows, key):

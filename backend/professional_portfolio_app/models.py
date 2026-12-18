@@ -149,6 +149,10 @@ class Experience(models.Model):
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='ongoing')
     description = models.TextField()
 
+    class Meta:
+        # Du plus récent au plus ancien, partout : site, administration, agent et recherche.
+        ordering = ['-date', '-id']
+
     def __str__(self):
         return self.title
 

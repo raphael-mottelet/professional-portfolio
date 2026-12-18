@@ -2,6 +2,7 @@
 media
 translation_models
 llm_models
+geoip
 staticfiles
 db.sqlite3
 env

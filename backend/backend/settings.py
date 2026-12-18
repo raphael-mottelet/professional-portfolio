@@ -201,6 +201,9 @@ LLM_TIMEOUT = int(os.environ.get('LLM_TIMEOUT', '90'))
 LLM_MODEL = os.environ.get('LLM_MODEL', 'LiquidAI/LFM3-1.7B-GGUF:Q4_K_M')
 LLM_MODELS_DIR = os.environ.get('LLM_MODELS_DIR', str(BASE_DIR / 'llm_models'))
 
+# Base de géolocalisation des adresses IP, lue sur place (voir la commande download_geoip)
+GEOIP_DIR = os.environ.get('GEOIP_DIR', str(BASE_DIR / 'geoip'))
+
 # Compteurs, captchas déjà utilisés et réponses récentes, gardés en mémoire (un seul processus gunicorn).
 CACHES = {'default': {
     'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
