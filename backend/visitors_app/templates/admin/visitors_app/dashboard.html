@@ -40,6 +40,17 @@
   .trafic td.nombre, .trafic th.nombre { text-align: right; font-variant-numeric: tabular-nums; }
   .trafic .vide, .trafic .note { color: var(--soft); }
   .trafic button.bloquer { padding: 4px 10px; font-size: 12px; cursor: pointer; }
+  /* Carte des visiteurs */
+  .trafic .monde { display: block; width: 100%; height: auto; }
+  .trafic .monde .pays path { fill: var(--line); stroke: var(--card); stroke-width: .6; }
+  .trafic .monde circle { fill: var(--accent); fill-opacity: .55; stroke: var(--accent); stroke-width: 1; cursor: default; }
+  .trafic .monde circle:hover { fill-opacity: .9; }
+  /* Actions par adresse IP */
+  .trafic .affichage { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 12px; }
+  .trafic .affichage a { padding: 4px 12px; border: 1px solid var(--line); border-radius: 15px; color: var(--ink); text-decoration: none; font-size: 12px; }
+  .trafic .affichage a[aria-current] { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .trafic tr.groupe th { background: var(--darkened-bg, rgba(127, 127, 127, .08)); text-align: left; font-weight: 600; }
+  .trafic tr.groupe small { color: var(--soft); font-weight: normal; margin-left: 8px; }
 </style>
 {% endblock %}
 
@@ -50,7 +61,7 @@
 {% block content %}
 <div class="trafic" id="content-main">
   <nav class="periodes" aria-label="Période">
-    {% for value, label in periods %}<a href="?jours={{ value }}"{% if value == days %} aria-current="true"{% endif %}>{{ label }}</a>{% endfor %}
+    {% for value, label in periods %}<a href="?jours={{ value }}{% if grouped %}&amp;par_ip=1{% endif %}"{% if value == days %} aria-current="true"{% endif %}>{{ label }}</a>{% endfor %}
   </nav>
 
   <div class="grille tuiles">
@@ -90,6 +101,19 @@
   </div>
 
   <section class="carte" style="margin-bottom: 16px">
+    <h2>Carte des visiteurs</h2>
+    {% if map.missing %}
+    <p class="vide">Base de géolocalisation absente : elle se télécharge au démarrage du backend (commande <code>python manage.py download_geoip</code>).</p>
+    {% else %}
+    <svg class="monde" viewBox="0 0 1000 500" role="img" aria-label="Carte du monde : {{ map.located }} adresse{{ map.located|pluralize }} localisée{{ map.located|pluralize }}">
+      {% include "admin/visitors_app/world-countries.html" %}
+      {% for point in map.points %}<circle cx="{{ point.x|stringformat:'.1f' }}" cy="{{ point.y|stringformat:'.1f' }}" r="{{ point.r|stringformat:'.1f' }}"><title>{{ point.label }} : {{ point.ips }} adresse{{ point.ips|pluralize }}, {{ point.total }} action{{ point.total|pluralize }}</title></circle>{% endfor %}
+    </svg>
+    <p class="note">{{ map.located }} adresse{{ map.located|pluralize }} localisée{{ map.located|pluralize }}, {{ map.unlocated }} non localisée{{ map.unlocated|pluralize }} (réseau privé, VPN ou adresse inconnue). Position approximative, à l'échelle de la ville, lue dans une base locale. Survolez un point pour le détail. <a href="https://db-ip.com" rel="noopener noreferrer">IP Geolocation by DB-IP</a>.</p>
+    {% endif %}
+  </section>
+
+  <section class="carte" style="margin-bottom: 16px">
     <h2>Adresses IP, de la plus récente à la plus ancienne</h2>
     {% if addresses %}
     <div class="defile"><table>
@@ -119,6 +143,35 @@
     </table></div>
     <p><a href="{% url 'admin:visitors_app_trafficevent_changelist' %}">Tout voir, filtrer et rechercher</a></p>
     {% else %}<p class="vide">Rien pour le moment.</p>{% endif %}
+  </section>
+
+  <section class="carte" style="margin-top: 16px">
+    <h2>Actions par adresse IP</h2>
+    <nav class="affichage" aria-label="Affichage des actions">
+      <a href="?jours={{ days }}"{% if not grouped %} aria-current="true"{% endif %}>Dans l'ordre</a>
+      <a href="?jours={{ days }}&amp;par_ip=1"{% if grouped %} aria-current="true"{% endif %}>Classées par adresse IP</a>
+    </nav>
+    {% if grouped %}
+      {% if actions.groups %}
+      <div class="defile"><table>
+        <thead><tr><th>Date</th><th>Type</th><th>Page</th><th>Élément</th><th>Appareil</th></tr></thead>
+        {% for group in actions.groups %}
+        <tbody>
+          <tr class="groupe"><th colspan="5"><a href="{% url 'admin:visitors_app_trafficevent_changelist' %}?q={{ group.ip|urlencode }}">{{ group.ip }}</a><small>{% if group.place %}{{ group.place }} · {% endif %}{{ group.events|length }} action{{ group.events|length|pluralize }} · dernière le {{ group.last|timezone:paris|date:'d/m H:i' }}</small></th></tr>
+          {% for event in group.events %}<tr><td>{{ event.created|timezone:paris|date:'d/m H:i:s' }}</td><td>{{ event.get_kind_display }}</td><td>{{ event.path }}</td><td>{{ event.element }}</td><td>{{ event.device }}</td></tr>{% endfor %}
+        </tbody>
+        {% endfor %}
+      </table></div>
+      {% else %}<p class="vide">Rien sur cette période.</p>{% endif %}
+    {% else %}
+      {% if actions.rows %}
+      <div class="defile"><table>
+        <thead><tr><th>Date</th><th>Adresse IP</th><th>Lieu</th><th>Type</th><th>Page</th><th>Élément</th><th>Appareil</th></tr></thead>
+        <tbody>{% for event in actions.rows %}<tr><td>{{ event.created|timezone:paris|date:'d/m H:i:s' }}</td><td>{{ event.ip }}</td><td>{{ event.place }}</td><td>{{ event.get_kind_display }}</td><td>{{ event.path }}</td><td>{{ event.element }}</td><td>{{ event.device }}</td></tr>{% endfor %}</tbody>
+      </table></div>
+      {% else %}<p class="vide">Rien sur cette période.</p>{% endif %}
+    {% endif %}
+    {% if actions.full %}<p class="note">Les {{ actions.limit }} dernières actions de la période. <a href="{% url 'admin:visitors_app_trafficevent_changelist' %}">Tout voir, filtrer et rechercher</a></p>{% endif %}
   </section>
   <p class="note">Les événements sont effacés automatiquement après {{ retention }} jours. Un visiteur est compté par adresse IP et navigateur.</p>
 </div>

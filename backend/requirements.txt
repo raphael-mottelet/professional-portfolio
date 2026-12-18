@@ -10,6 +10,7 @@ django-cors-headers==4.9.0
 djangorestframework==3.18.3
 gunicorn==27.0.1
 joblib==1.6.0
+maxminddb==3.3.0
 mock==5.2.0
 numpy==2.5.5
 pillow==13.0.0

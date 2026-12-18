@@ -135,3 +135,14 @@ def test_filter_boxes(admin, anonymous, project):
 def test_filter_boxes_in_the_list(admin, project):
     response = admin.get('/admin/professional_portfolio_app/project/')
     assert response.status_code == 200 and 'git_repo' in response.content.decode()
+
+
+@pytest.mark.django_db
+def test_experiences_from_most_recent(anonymous):
+    from datetime import date
+    from professional_portfolio_app.models import Experience
+    Experience.objects.all().delete()
+    for title, day in (('Ancienne', date(2020, 1, 1)), ('Récente', date(2025, 6, 1)), ('Milieu', date(2023, 3, 1))):
+        Experience.objects.create(title=title, date=day, description='x')
+    titles = [item['title'] for item in anonymous.get('/get_projects/experience/list/').json()]
+    assert titles == ['Récente', 'Milieu', 'Ancienne']

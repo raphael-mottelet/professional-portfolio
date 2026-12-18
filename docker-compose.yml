@@ -45,6 +45,7 @@ services:
       - ./backend/media:/app/media
       - ./backend/translation_models:/app/translation_models
       - ./backend/llm_models:/app/llm_models
+      - ./backend/geoip:/app/geoip
     ports:
       - "127.0.0.1:8000:8000"
     depends_on:
