@@ -42,5 +42,5 @@ class AskView(PublicView):
         if not question or len(question) > guard.MAX_QUESTION:
             return Response({'detail': f'Question vide ou de plus de {guard.MAX_QUESTION} caractères.'}, status=400)
         language = 'en' if data.get('language') == 'en' else 'fr'
-        texts = answer(question, language, request.META['HTTP_X_CAPTCHA_PASS'])
+        texts = answer(question, language, request.META['HTTP_X_CAPTCHA_PASS'], get_client_ip(request))
         return Response({'answer': texts[language], 'translations': texts})
