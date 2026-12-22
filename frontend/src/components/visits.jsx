@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react';
 import { usePathname } from 'next/navigation';
-import { recordView, startVisits } from '../lib/visits';
+import { recordView, startVisits } from './visits-tracker';
 
 // Mesure du trafic, et lien piège pour les robots qui suivent tous les liens.
 const Visits = () => {

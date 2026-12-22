@@ -3,8 +3,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { FaDownload } from 'react-icons/fa';
 import PresentationBackground from './PresentationBackground';
-import { toImageUrl } from '../../../lib/image-url';
-import { useLanguage } from '../../../lib/language';
+import { toImageUrl } from './image-url';
+import { useLanguage } from '../../../site/language';
 
 // « CV-Raphael-Mottelet.pdf » : nom du fichier enregistré par le visiteur.
 const getCvName = (data) => `${['CV', data.firstname, data.name].filter(Boolean).join('-')}.pdf`

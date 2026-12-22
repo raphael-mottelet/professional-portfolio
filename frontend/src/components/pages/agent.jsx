@@ -3,9 +3,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import Navbar from './navbar';
 import LateralPanel from './lateral_panel';
-import { askAgent } from '../../lib/api';
-import { useLanguage } from '../../lib/language';
-import { usePanel } from '../../lib/use-panel';
+import { askAgent } from '../../api/site-api';
+import { useLanguage } from '../../site/language';
+import { usePanel } from './use-lateral-panel';
 
 const Agent = () => {
   const { t, language } = useLanguage();

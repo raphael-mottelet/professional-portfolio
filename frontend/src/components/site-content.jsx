@@ -1,6 +1,6 @@
 'use client';
 
-import { setSiteContent } from '../lib/content';
+import { setSiteContent } from '../site/content';
 
 // Range le contenu reçu avec la page avant que les écrans ne le lisent.
 const SiteContent = ({ content }) => {

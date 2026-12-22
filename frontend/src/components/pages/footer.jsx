@@ -1,5 +1,5 @@
 import React from 'react';
-import { useLanguage } from '../../lib/language';
+import { useLanguage } from '../../site/language';
 
 const Footer = ({ isVisible }) => {
   const { t } = useLanguage();

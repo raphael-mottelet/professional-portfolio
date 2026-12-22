@@ -35,7 +35,7 @@ const texts = {
       kinds: { preview: 'Aperçu', diagram: 'Diagramme', architecture: 'Architecture' },
     },
     agentTitle: 'Posez-moi vos questions',
-    agentDescription: "Basé sur un modèle d'IA générative léger, ce petit agent IA a pour rôle d'émuler ma personne pour que vous puissiez poser les questions que vous souhaitez, à n'importe quel moment. Il dispose d'un contexte strict, de manière à ne pas sortir de son rôle. Comme toute IA, il peut se tromper.",
+    agentDescription: "Basé sur un modèle d'IA générative léger, ce petit agent IA a pour rôle d'émuler ma personne pour que vous puissiez poser les questions que vous souhaitez, à n'importe quel moment. Il dispose d'un contexte strict, de manière à ne pas sortir de son rôle. Comme toute IA, il peut se tromper. Le modèle est hébergé localement, il peut mettre une à deux minute à répondre selon la complexité de la question.",
     agentPlaceholder: 'Tapez votre message...',
     agentThinking: 'Je réfléchis...',
     agentErrors: {

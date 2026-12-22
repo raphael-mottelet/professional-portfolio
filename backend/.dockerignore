@@ -17,3 +17,6 @@ requirements-dev.txt
 .gitignore
 Dockerfile
 .dockerignore
+docs
+mkdocs.yml
+site-docs

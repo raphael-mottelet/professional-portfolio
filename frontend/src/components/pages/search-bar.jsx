@@ -4,8 +4,8 @@ import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faSchool, faBriefcase, faProjectDiagram, faUsers, faBook, faRobot } from '@fortawesome/free-solid-svg-icons';
-import { useLanguage } from '../../lib/language';
-import { buildIndex, complete, getExcerpt, goTo, highlight, loadSearchContent, search } from '../../lib/search';
+import { useLanguage } from '../../site/language';
+import { buildIndex, complete, getExcerpt, goTo, highlight, loadSearchContent, search } from './search-index';
 
 // Mêmes icônes que le panneau latéral.
 const icons = {

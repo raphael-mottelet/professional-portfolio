@@ -3,7 +3,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faSchool, faBriefcase, faProjectDiagram, faUsers, faBook, faRobot } from '@fortawesome/free-solid-svg-icons';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useLanguage } from '../../lib/language';
+import { useLanguage } from '../../site/language';
 
 const sections = ['presentation', 'experience', 'formation', 'projets', 'social'];
 

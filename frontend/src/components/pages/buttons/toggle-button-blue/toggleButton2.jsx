@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { useLanguage } from '../../../../lib/language';
+import { useLanguage } from '../../../../site/language';
 import './toggleButton2.css';
 
 const ToggleButton = ({ handleToggle }) => {

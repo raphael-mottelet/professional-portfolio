@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { useLanguage } from '../../../lib/language';
+import { useLanguage } from '../../../site/language';
 
 // Cases cochées dans l'administration pour chaque projet.
 const FILTERS = ['deployed', 'git_repo', 'personal', 'company'];

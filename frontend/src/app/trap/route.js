@@ -1,4 +1,4 @@
-import { getBackendUrl, getVisitorHeaders } from '../../lib/server/backend';
+import { getBackendUrl, getVisitorHeaders } from '../../api/server/django';
 
 // Lien piège : seul un robot qui suit tout arrive ici. Django retient son adresse.
 export async function GET(request) {

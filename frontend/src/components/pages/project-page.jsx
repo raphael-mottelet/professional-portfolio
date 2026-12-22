@@ -6,9 +6,9 @@ import Navbar from './navbar';
 import LateralPanel from './lateral_panel';
 import Footer from './footer';
 import ProjectContent from './project-content';
-import { fetchList } from '../../lib/api';
-import { useLanguage } from '../../lib/language';
-import { usePanel } from '../../lib/use-panel';
+import { fetchList } from '../../api/site-api';
+import { useLanguage } from '../../site/language';
+import { usePanel } from './use-lateral-panel';
 
 // Page d'un projet ouverte directement par son adresse (lien partagé, rechargement).
 function ProjectPage({ id }) {
