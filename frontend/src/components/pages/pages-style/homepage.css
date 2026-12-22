@@ -80,6 +80,14 @@
     align-items: center;
     min-height: 100vh;
     padding: 10px;
+    transition: padding-left 0.5s ease;
+  }
+
+  /* Panneau ouvert : le contenu s'écarte de la pastille d'icônes au lieu de passer dessous.
+     La présentation et les cartes de la formation ont leur propre règle. */
+  .content-container:not(.shift-left) .section-container:not(#presentation):not(#formation),
+  .content-container:not(.shift-left) #formation > h1 {
+    padding-left: 60px;
   }
 
   .content-container {

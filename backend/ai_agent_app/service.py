@@ -145,16 +145,19 @@ def translate_answer(text, language, options):
 def translate_checked(text, source, target, passages):
     """Traduction qui garde noms et nombres, ou None.
 
-    Si la traduction directe abîme un nom (« Bachelor » devenu « baccalauréat »), les noms connus du contexte sont
-    mis de côté pendant une seconde traduction, puis remis en place.
+    Les termes techniques du lexique (guard.GLOSSARY) sont mis de côté pendant la traduction. Si elle abîme encore un
+    nom (« Bachelor » devenu « baccalauréat »), les noms connus du contexte le sont aussi, pour une seconde traduction.
     """
-    translated = engine.translate(text, source, target)
-    if guard.check_translation(text, translated, passages):
+    # Les termes techniques du lexique sont toujours mis de côté.
+    sheltered, terms = guard.protect_terms(text, source, target)
+    translated = guard.restore_terms(engine.translate(sheltered, source, target), terms)
+    if translated and guard.check_translation(text, translated, passages):
         return translated
-    protected, names = guard.protect_names(text, passages)
+    protected, names = guard.protect_names(sheltered, passages)
     if not names:
         return None
     translated = guard.restore_names(engine.translate(protected, source, target), names)
+    translated = translated and guard.restore_terms(translated, terms)
     # Un texte rendu tel quel n'est pas une traduction.
     if not translated or translated == text or not guard.check_translation(text, translated, passages):
         return None

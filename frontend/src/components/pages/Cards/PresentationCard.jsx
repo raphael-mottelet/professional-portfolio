@@ -1,10 +1,17 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
+import { FaDownload } from 'react-icons/fa';
 import PresentationBackground from './PresentationBackground';
 import { toImageUrl } from '../../../lib/image-url';
+import { useLanguage } from '../../../lib/language';
+
+// « CV-Raphael-Mottelet.pdf » : nom du fichier enregistré par le visiteur.
+const getCvName = (data) => `${['CV', data.firstname, data.name].filter(Boolean).join('-')}.pdf`
+  .normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w.-]+/g, '-');
 
 const PresentationCard = ({ data, onTone }) => {
+  const { t } = useLanguage();
   const descriptionRef = useRef(null);
   const [isVisible, setIsVisible] = useState(false);
 
@@ -45,6 +52,15 @@ const PresentationCard = ({ data, onTone }) => {
       {lines.map((line, index) => (
         <p key={index} className="typing-animation">{line}</p>
       ))}
+      {/* Le CV s'envoie dans l'administration (Présentation) ; sans CV, pas de bouton. */}
+      {data.cv && (
+        <div className="presentation-cv">
+          <a className="presentation-cv-button" href={toImageUrl(data.cv)} download={getCvName(data)}>
+            <FaDownload aria-hidden="true" />
+            {t.downloadCv}
+          </a>
+        </div>
+      )}
     </div>
   );
 

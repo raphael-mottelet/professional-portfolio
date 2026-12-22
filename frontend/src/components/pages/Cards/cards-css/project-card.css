@@ -30,21 +30,78 @@
 
 .hover-message {
   position: absolute;
-  top: 85%;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background-color: rgba(255, 255, 255, 0.35);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
   opacity: 0;
   transition: opacity 0.3s ease-out;
-  color: rgb(80, 0, 104);
-  width: fit-content;
-  height: auto;
-  border-radius: 5px;
-  font-weight: 500;
-  font-size: 1.2rem;
+  color: #d35400;
+  font-weight: 700;
+  font-size: 1.6rem;
+  letter-spacing: 0.05em;
+  text-shadow: 0 1px 6px rgba(255, 255, 255, 0.9);
   pointer-events: none;
 }
 
-.project-card:hover .hover-message {
-  opacity: 1;
-  transition: opacity 0.3s ease-in;
+/* Seulement avec une souris : sur un écran tactile, le survol reste « collé » après un toucher. */
+@media (hover: hover) {
+  .project-card:hover .hover-message {
+    opacity: 1;
+    transition: opacity 0.3s ease-in;
+  }
+}
+
+/* Écran tactile : étiquette qui invite à toucher la fiche, avec un doigt qui tapote. */
+.tap-hint {
+  display: none;
+}
+
+@media (hover: none) {
+  .tap-hint {
+    position: absolute;
+    left: 8px;
+    bottom: 8px;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: 15px;
+    background-color: #d35400;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+    pointer-events: none;
+  }
+
+  .tap-hint-icon {
+    animation: tap-hint 1.6s ease-in-out infinite;
+  }
+}
+
+@keyframes tap-hint {
+  0%, 55%, 100% {
+    transform: translateY(0) scale(1);
+  }
+  70% {
+    transform: translateY(2px) scale(0.85);
+  }
+  80% {
+    transform: translateY(0) scale(1.05);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tap-hint-icon {
+    animation: none;
+  }
 }
 
 .project-card.fade-in {
@@ -135,7 +192,7 @@
 .project-card-github,
 .project-card-link {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   color: #333;
 }
 

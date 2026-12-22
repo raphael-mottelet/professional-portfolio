@@ -135,6 +135,47 @@ def check_answer(answer, passages, question=''):
 # Repère qui remplace un nom pendant la traduction : le traducteur le recopie tel quel.
 PLACEHOLDER = 'ZXQ{}'
 
+# Termes techniques que le traducteur abîme (« full-stack » devenu « complet », « backend » devenu « moteur ») :
+# mis de côté pendant la traduction, puis remis tels quels, ou par leur équivalent dans l'autre langue.
+GLOSSARY = {
+    ('en', 'fr'): {'full-stack': 'full-stack', 'full stack': 'full-stack', 'back-end': 'back-end', 'backend': 'backend',
+                   'front-end': 'front-end', 'frontend': 'frontend', 'big data': 'big data', 'DevOps': 'DevOps',
+                   'machine learning': 'machine learning', 'deep learning': 'deep learning', 'AI': 'IA'},
+    ('fr', 'en'): {'full-stack': 'full-stack', 'full stack': 'full-stack', 'back-end': 'back-end', 'backend': 'backend',
+                   'front-end': 'front-end', 'frontend': 'frontend', 'big data': 'big data', 'DevOps': 'DevOps',
+                   'machine learning': 'machine learning', 'deep learning': 'deep learning', 'IA': 'AI'},
+}
+
+
+def protect_terms(text, source, target):
+    """(texte où les termes du lexique sont remplacés par des repères, termes à remettre dans l'ordre des repères)."""
+    glossary = GLOSSARY.get((source, target), {})
+    if not glossary:
+        return text, []
+    # Sigle (« AI ») : seulement en majuscules, sinon « ai » serait pris dans une phrase française.
+    parts = [rf'\b{re.escape(term)}\b' if term.isupper() else rf'(?i:(?<![\w-]){re.escape(term)}(?![\w-]))'
+             for term in sorted(glossary, key=len, reverse=True)]
+    lowered = {term.lower(): value for term, value in glossary.items()}
+    terms = []
+
+    def keep(match):
+        word = match.group(0)
+        value = glossary.get(word) or lowered[word.lower()]
+        # Terme identique dans les deux langues : remis exactement comme il était écrit (« DEVOPS » reste « DEVOPS »).
+        terms.append(word if value.lower() == word.lower() else value)
+        return PLACEHOLDER.format(f'T{len(terms) - 1}')
+
+    return re.sub('|'.join(parts), keep, text), terms
+
+
+def restore_terms(translated, terms):
+    """Remet les termes à la place des repères ; None si un repère a été perdu."""
+    for index, term in enumerate(terms):
+        translated, count = re.subn(rf'\b{PLACEHOLDER.format(f"T{index}")}\b', lambda _: term, translated)
+        if not count:
+            return None
+    return None if re.search(r'ZXQT\d', translated) else translated
+
 
 def protect_names(original, passages):
     """(texte où les noms connus du contexte sont remplacés par des repères, noms remplacés dans l'ordre)."""
@@ -156,7 +197,8 @@ def restore_names(translated, names):
         translated, count = re.subn(rf'\b{PLACEHOLDER.format(index)}\b', lambda _: name, translated)
         if not count:
             return None
-    return None if PLACEHOLDER.format('') in translated else translated
+    # Les repères du lexique (ZXQT…) sont remis ensuite par restore_terms.
+    return None if re.search(r'ZXQ\d', translated) else translated
 
 
 def check_translation(original, translated, passages):

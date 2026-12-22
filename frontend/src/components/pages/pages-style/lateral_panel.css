@@ -121,6 +121,62 @@
   transition: opacity 0.2s ease, max-width 0.4s ease;
 }
 
+/* Bouton de l'agent : couleur du fond de la page agent, et ondulation comme un caillou jeté dans l'eau,
+   centrée sur son icône. */
+.panel-item.agent,
+.panel-item-container.hidden .panel-item.agent {
+  color: #007bffab;
+}
+
+.panel-item.agent:hover,
+.panel-item-container.hidden .panel-item.agent:hover {
+  color: #0069d9;
+}
+
+.agent-ripple {
+  position: relative;
+  display: inline-flex;
+  margin-right: 7px;
+}
+
+.panel-item.agent .agent-ripple .icon {
+  margin-right: 0;
+}
+
+.agent-ripple::before,
+.agent-ripple::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 100%;
+  aspect-ratio: 1;
+  box-sizing: border-box;
+  border: 2px solid #007bffab;
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+  animation: agent-ripple 2.4s cubic-bezier(0.2, 0.6, 0.35, 1) infinite;
+}
+
+/* Deux ondes décalées : la seconde part quand la première est à mi-course. */
+.agent-ripple::after {
+  animation-delay: 1.2s;
+}
+
+@keyframes agent-ripple {
+  0% {
+    transform: translate(-50%, -50%) scale(0.8);
+    opacity: 0.8;
+    border-width: 3px;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(2.6);
+    opacity: 0;
+    border-width: 1px;
+  }
+}
+
 .dot {
   display: inline-block;
   height: 8px;
@@ -174,8 +230,9 @@
   :root {
     --navbar-center: 26px;
     --panel-width: 47px;
-    --bar-step: 30px;
-    --bar-start: 170px;
+    /* Les six boutons tiennent entre le bouton de langue (162 px) et le bord droit, même à 300 px de large. */
+    --bar-step: min(30px, calc((100vw - 198px) / 5));
+    --bar-start: 154px;
     --panel-x: 21px;
     --panel-y: 103px;
     --panel-step: 48px;
@@ -204,6 +261,10 @@
   .icon {
     margin-right: 0;
     font-size: 18px;
+  }
+
+  .agent-ripple {
+    margin-right: 0;
   }
 
   .panel-item .icon {
@@ -249,7 +310,23 @@
   }
 }
 
+/* Très petits écrans : icônes un peu plus petites dans la barre, pour qu'elles ne se touchent pas. */
+@media only screen and (max-width: 360px) {
+  .panel-item-container.hidden .icon {
+    font-size: 16px;
+  }
+
+  .panel-item-container.hidden .panel-item .icon {
+    width: 20px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .agent-ripple::before,
+  .agent-ripple::after {
+    animation: none;
+  }
+
   .lateral-panel,
   .panel-item-container .panel-item,
   .panel-item-container .text,
