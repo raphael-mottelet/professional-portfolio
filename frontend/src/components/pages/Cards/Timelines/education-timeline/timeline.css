@@ -64,6 +64,8 @@
   border-radius: 15px;
   padding: 20px;
   position: relative;
+  /* Un mot ou une adresse trop longs passent à la ligne au lieu de sortir de la carte. */
+  overflow-wrap: anywhere;
 }
 
 .timeline-item-content img {
@@ -72,35 +74,39 @@
   margin-right: 10px;
 }
 
+/* La date reste de l'autre côté de la ligne, et passe à la ligne si elle est longue. */
 .timeline-item-date {
   font-size: 20px;
   font-weight: bold;
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
-  right: calc(120% + 10px);
-  left: auto;
+  margin: 0;
+  width: max-content;
+  max-width: 90%;
+  color: #0e0e0e;
 }
 
+/* Même écart entre le point et la date des deux côtés : la date suit la position du point. */
 .timeline-item.left .timeline-item-date {
-  left: calc(130% + 10px);
-  right: auto;
-  width: 100%;
-  height: 65px;
-  color: #000000;
+  left: calc(115% + 23px);
+  text-align: left;
 }
 
 .timeline-item.right .timeline-item-date {
-  right: calc(55% + 10px);
-  left: auto;
-  width: 100%;
-  height: 65px;
-  color: #0e0e0e;
+  right: calc(114% + 25px);
+  text-align: right;
 }
 
 .timeline-item-title {
   margin-top: 10px;
   font-size: 24px;
+}
+
+.timeline-item-description-level {
+  margin-top: 4px;
+  font-size: 20px;
+  font-weight: bold;
 }
 
 .timeline-item-description {
@@ -207,19 +213,10 @@
   .timeline-item.right .timeline-line-to-dot {
     left: calc(-14% - 2px);
   }
-
-  .timeline-item.left .timeline-item-date {
-    left: calc(130% + 0px);
-    width: 100%;
-    height: 65px;
+    .timeline-item-description-level {
+    font-size: 19px;
   }
-  
-  .timeline-item.right .timeline-item-date {
-    right: calc(55% + 30px);
-    width: 100%;
-    height: 65px;
-  }
-  .timeline-item-title {
+    .timeline-item-title {
     margin-top: 10px;
     font-size: 20px;
   }
@@ -238,7 +235,7 @@
     width: 100%;
   }
   .timeline-item {
-    width: 50%;
+    width: 44%;
     margin: 0%;
     padding: 0px;
     border: 1px solid black;
@@ -249,17 +246,17 @@
     opacity: 0;
     transition: opacity 0.5s ease-in 0.2s;
   }
-  .timeline-item-date{
+  .timeline-item-date {
     font-size: 15px;
-    top: 53%;
-    transform: translateY(-50%);
-    right: calc(120% + 10px);
-    left: auto;
+  }
+  .timeline-item-content {
+    padding: 20px 12px;
   }
   
+  /* La ligne centrale est à 13,64 % de la largeur d'une carte : (50 % - 44 %) / 44 %. */
   .timeline-line-to-dot {
     position: absolute;
-    width: calc(16% - 2px);
+    width: 13.64%;
   }
   .timeline-line-center {
     width: 1px;
@@ -279,28 +276,17 @@
     z-index: 1;
   }
   .timeline-item.left {
-    transform: translateX(-67%);
+    transform: translateX(-63.64%);
   }
   
   .timeline-item.right {
-    transform: translateX(68%);
+    transform: translateX(63.64%);
   }
   .timeline-item.left .timeline-line-to-dot {
-    right: calc(-18% + 6px);
+    right: -13.64%;
   }
   .timeline-item.right .timeline-line-to-dot {
-    left: calc(-14% - 2px);
-  }
-
-  .timeline-item.left .timeline-item-date {
-    left: calc(130% + 10px);
-    width: 100%;
-    height: 65px;
-  }
-  .timeline-item.right .timeline-item-date {
-    right: calc(55% + 60px);
-    width: 100%;
-    height: 65px;
+    left: -13.64%;
   }
   .timeline-item-title {
     margin-top: -10px;
@@ -318,7 +304,7 @@
   }
   .timeline-item-description-level {
     margin-top: 1px;
-    font-size: 14px;
+    font-size: 16px;
   }
   .timeline-item-description-location {
     margin-top: 1px;
@@ -326,4 +312,32 @@
     font-weight: bold;
 
   }
+  .timeline-item.left .timeline-dot {
+    right: calc(-13.64% - 7.5px);
+  }
+  .timeline-item.right .timeline-dot {
+    left: calc(-13.64% - 7.5px);
+  }
+  .timeline-item.left .timeline-item-date {
+    left: calc(113.64% + 14px);
+  }
+  .timeline-item.right .timeline-item-date {
+    right: calc(113.64% + 14px);
+  }
+  /* Toute la largeur de l'écran, moins la place du panneau latéral quand il est ouvert. */
+  #formation .card-container {
+    width: 100%;
+    transition: padding-left 0.5s ease;
+    padding-left: 60px;
+    box-sizing: border-box;
+  }
+  .shift-left #formation .card-container {
+    padding-left: 0;
+  }
+}
+
+/* La ligne centrale va du premier au dernier point : position mesurée par EducationCard.jsx. */
+.timeline > .timeline-central-line {
+  top: var(--line-top, 0);
+  height: var(--line-height, 0);
 }

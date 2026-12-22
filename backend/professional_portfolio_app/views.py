@@ -1,20 +1,13 @@
-import sys
-sys.path.append('..')
-
-from django.shortcuts import render
-from rest_framework import viewsets
-
-
 from rest_framework.generics import ListAPIView, RetrieveAPIView, CreateAPIView, UpdateAPIView, DestroyAPIView
+
 from rest_framework.response import Response
-from rest_framework.decorators import action
+from rest_framework.views import APIView
 
-
-from .models import Education, Experience, Project, SocialLink, Presentation
+from .models import Education, Experience, Project, SiteColors, SocialLink, Presentation
 from .serializers import ExperienceSerializer, EducationSerializer, SocialLinkSerializer, ProjectSerializer, PresentationSerializer
 
 class ListPresentationView(ListAPIView):
-    queryset = Presentation.objects.all()
+    queryset = Presentation.objects.prefetch_related('photos')
     serializer_class = PresentationSerializer
 
 class CreatePresentationView(CreateAPIView):
@@ -80,7 +73,7 @@ class EducationDetails(RetrieveAPIView):
 
 
 class ListProjectView(ListAPIView):
-    queryset = Project.objects.all()
+    queryset = Project.objects.prefetch_related('technologies', 'gallery')
     serializer_class = ProjectSerializer
     
 class CreateProjectView(CreateAPIView):
@@ -120,4 +113,12 @@ class DestroySocialLinkView(DestroyAPIView):
 class SocialLinkDetails(RetrieveAPIView):
     queryset = SocialLink.objects.all()
     serializer_class = SocialLinkSerializer
-    
+
+
+class SiteColorsView(APIView):
+    """Couleurs choisies dans l'administration. Lecture seule."""
+    http_method_names = ['get', 'head', 'options']
+
+    def get(self, request):
+        colors = SiteColors.load()
+        return Response({name: getattr(colors, name) for name in ('experience', 'formation', 'projets', 'social', 'project_page')})

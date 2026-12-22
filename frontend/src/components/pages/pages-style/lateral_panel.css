@@ -1,9 +1,26 @@
+/* Dispositions des boutons : dans la barre du haut (panneau fermé) ou dans le panneau (ouvert). */
+:root {
+  --navbar-center: calc(4vh + 10px);
+  /* Largeur totale du panneau, marges comprises */
+  --panel-width: 190px;
+  /* Barre : espace entre les icônes, et fin du bloc de gauche (recherche comprise).
+     Les icônes sont centrées dans l'espace qui reste. */
+  --bar-step: 58px;
+  --bar-start: 600px;
+  /* Panneau : position de la première icône, espace, et décalage du bouton Agent */
+  --panel-x: 12px;
+  --panel-y: 142px;
+  --panel-step: 56px;
+  --panel-agent-gap: 36px;
+}
+
 .lateral-panel {
   position: fixed;
   top: 0;
   bottom: 0;
   left: 0;
-  width: 200px;
+  width: var(--panel-width);
+  box-sizing: border-box;
   padding: 20px 10px;
   background: rgba(255, 255, 255, 0.55);
   backdrop-filter: blur(8px);
@@ -11,24 +28,67 @@
   font-family: 'Roboto', sans-serif;
 }
 
+/* Temps de l'ancien front : le panneau part tout de suite, et n'arrive qu'après la barre (0,9 s),
+   ce qui donne l'effet mécanique, par à-coups. */
+.lateral-panel.hidden {
+  transform: translateX(-100%);
+  transition: transform 0.5s ease;
+}
+
+.lateral-panel.visible {
+  transform: translateX(0%);
+  transition: transform 0.5s ease 0.9s;
+}
+
 .panel-item-container {
-  margin-top: 100px;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  z-index: 1100;
+}
+
+.panel-item-container a {
+  text-decoration: none;
 }
 
 .panel-item {
-  font-family:Verdana, Geneva, Tahoma, sans-serif;
+  font-family: Verdana, Geneva, Tahoma, sans-serif;
+  font-size: 15px;
+  position: absolute;
+  top: 0;
+  left: 0;
   display: flex;
   align-items: center;
   padding: 10px;
-  margin-top: 30px;
-  margin-left: 15px;
   color: rgba(0, 0, 0, 0.5);
   border: none;
   background: none;
   text-align: left;
+  white-space: nowrap;
   cursor: pointer;
-  transition: color 0.3s ease-in-out;
-  text-decoration: none;
+}
+
+/* Passe devant la marge de .agent définie dans agent.css */
+.panel-item-container .panel-item {
+  margin: 0;
+}
+
+/* Le départ décalé de chaque bouton donne l'impression que la barre se déroule en panneau. */
+.panel-item-container.visible .panel-item {
+  transform: translate(var(--panel-x), calc(var(--panel-y) + var(--i) * var(--panel-step))) translateY(-50%);
+  /* Les boutons rejoignent le panneau en même temps que lui (fin à 1,4 s). */
+  transition: transform 0.8s cubic-bezier(0.65, 0, 0.35, 1) calc(0.6s + var(--i) * 45ms), color 0.3s ease-in-out;
+}
+
+.panel-item-container.visible .panel-item.agent {
+  transform: translate(var(--panel-x), calc(var(--panel-y) + var(--i) * var(--panel-step) + var(--panel-agent-gap))) translateY(-50%);
+}
+
+.panel-item-container.hidden .panel-item {
+  transform: translate(calc((var(--bar-start) + 100vw) / 2 + (var(--i) - 3) * var(--bar-step)), var(--navbar-center)) translateY(-50%);
+  transition: transform 0.8s cubic-bezier(0.65, 0, 0.35, 1) calc((5 - var(--i)) * 45ms), color 0.3s ease-in-out;
 }
 
 .panel-item.active {
@@ -36,23 +96,108 @@
   font-weight: 500;
 }
 
+.panel-item-container.hidden .panel-item:hover {
+  color: rgb(0, 0, 0);
+}
+
 .icon {
-  margin-right: 10px;
-  font-size: 25px;
+  margin-right: 7px;
+  font-size: 21px;
+}
 
+.panel-item .icon {
+  width: 27px;
+}
 
+.panel-item .text {
+  max-width: 150px;
+  overflow: hidden;
+  transition: opacity 0.4s ease 1.2s, max-width 0.4s ease 1.1s;
+}
+
+.panel-item-container.hidden .text {
+  max-width: 0;
+  opacity: 0;
+  transition: opacity 0.2s ease, max-width 0.4s ease;
+}
+
+/* Bouton de l'agent : couleur du fond de la page agent, et ondulation comme un caillou jeté dans l'eau,
+   centrée sur son icône. */
+.panel-item.agent,
+.panel-item-container.hidden .panel-item.agent {
+  color: #007bffab;
+}
+
+.panel-item.agent:hover,
+.panel-item-container.hidden .panel-item.agent:hover {
+  color: #0069d9;
+}
+
+.agent-ripple {
+  position: relative;
+  display: inline-flex;
+  margin-right: 7px;
+}
+
+.panel-item.agent .agent-ripple .icon {
+  margin-right: 0;
+}
+
+.agent-ripple::before,
+.agent-ripple::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 100%;
+  aspect-ratio: 1;
+  box-sizing: border-box;
+  border: 2px solid #007bffab;
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+  animation: agent-ripple 2.4s cubic-bezier(0.2, 0.6, 0.35, 1) infinite;
+}
+
+/* Deux ondes décalées : la seconde part quand la première est à mi-course. */
+.agent-ripple::after {
+  animation-delay: 1.2s;
+}
+
+@keyframes agent-ripple {
+  0% {
+    transform: translate(-50%, -50%) scale(0.8);
+    opacity: 0.8;
+    border-width: 3px;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(2.6);
+    opacity: 0;
+    border-width: 1px;
+  }
 }
 
 .dot {
   display: inline-block;
-  height: 10px;
-  width: 10px;
+  height: 8px;
+  width: 8px;
   margin-top: 3px;
   background-color: rgb(0, 0, 0);
   border-radius: 50%;
   margin-left: 10px;
   opacity: 0;
   animation: fadeIn 0.4s ease-in-out forwards;
+}
+
+/* Dans la barre, le point passe sous l'icône. */
+.panel-item-container.hidden .dot {
+  position: absolute;
+  left: 23.5px;
+  bottom: -3px;
+  margin: 0;
+  height: 7px;
+  width: 7px;
+  transform: translateX(-50%);
 }
 
 @keyframes fadeIn {
@@ -64,136 +209,129 @@
   }
 }
 
-.panel-item.active.dot {
-  opacity: 1;
-}
-
-.lateral-panel.hidden {
-  transform: translateX(-100%);
-  transition: transform 0.5s ease;
-}
-
-.lateral-panel.visible {
-  transform: translateX(0%);
-  transition: transform 0.5s ease 0.9s;
-}
-
-.lateral-panel a {
-  text-decoration: none; /* Retire la décoration de texte pour tous les liens dans le panneau latéral */
-}
-
-
 @media only screen and (max-width: 1400px) {
-  .lateral-panel {
-
-    width: 170px;
+  :root {
+    --navbar-center: calc(6.5vh + 10px);
+    --panel-width: 176px;
+    --bar-step: 52px;
+    --bar-start: 530px;
+    --panel-x: 8px;
   }
 }
 
-.panel-item {
-  font-family:Verdana, Geneva, Tahoma, sans-serif;
-  display: flex;
-  align-items: center;
-  padding: 10px;
-  margin-top: 20px;
-  margin-left: 6px;
-  font-size: 18px;
-  margin-bottom: 5px;
-
-}
-
-.icon {
-  margin-right: 7px;
-}
-
-.dot {
-  height: 10px;
-  width: 10px;
-  margin-top: 3px;
-  background-color: rgb(0, 0, 0);
-  border-radius: 50%;
-  margin-left: 10px;
+@media only screen and (max-width: 900px) {
+  :root {
+    --bar-step: 48px;
+    --bar-start: 425px;
+  }
 }
 
 @media only screen and (max-width: 750px) {
+  :root {
+    --navbar-center: 26px;
+    --panel-width: 47px;
+    /* Les six boutons tiennent entre le bouton de langue (162 px) et le bord droit, même à 300 px de large. */
+    --bar-step: min(30px, calc((100vw - 198px) / 5));
+    --bar-start: 154px;
+    --panel-x: 21px;
+    --panel-y: 103px;
+    --panel-step: 48px;
+    --panel-agent-gap: 20px;
+  }
 
-  .panel-item-container {
-    position: fixed;
-    top: 0;
-    bottom: 0;
-    left: 0;
-    margin-left: 15px;
-    height: 320px;
-    width: 27px;
+  /* Le panneau devient une pastille d'icônes flottante. */
+  .lateral-panel {
+    top: 70px;
+    bottom: auto;
+    left: 15px;
+    height: 330px;
     padding: 5px 10px;
     border-radius: 20px;
-    background: rgba(255, 255, 255, 0.55);
-    backdrop-filter: blur(8px);
-    z-index: 500;
-    font-family: 'Roboto', sans-serif;
-    transition: transform 0.5s ease, opacity 0.5s ease;
+  }
+
+  .lateral-panel.hidden {
+    transform: translateX(-70px);
+  }
+
+  .panel-item {
+    padding: 7px 5px;
+    color: rgba(0, 0, 0, 0.4);
+  }
+
+  .icon {
+    margin-right: 0;
+    font-size: 18px;
+  }
+
+  .agent-ripple {
+    margin-right: 0;
+  }
+
+  .panel-item .icon {
+    width: 24px;
+  }
+
+  .text.hidden,
+  .text.visible {
+    display: none;
   }
 
   .dot {
     height: 8px;
     width: 8px;
-    margin-top: -9px;
-    background-color: rgb(0, 0, 0);
-    border-radius: 50%;
-    margin-left: -7px;
+    margin-top: 0;
+    margin-left: 0;
   }
 
-  .panel-item.active .dot {
-    opacity: 1;
+  .panel-item-container.hidden .dot {
+    left: 14px;
   }
 
-  .panel-item-container.hidden {
-    transform: translateX(-100%);
-    transition: transform 0.5s ease;
+  .panel-item-container.hidden .panel-item {
+    padding: 7px 2px;
   }
-  
-  .panel-item-container.visible {
-    transform: translateX(0%);
-    transition: transform 0.5s ease 0.9s;
+}
+
+/* Avant de connaître la taille de l'écran : aucune animation, et rien de visible sur mobile,
+   où la disposition va changer. */
+.panel-preparing .navbar,
+.panel-preparing .lateral-panel,
+.panel-preparing .content-container,
+.panel-preparing .chat-container,
+.panel-preparing .panel-item-container .panel-item,
+.panel-preparing .panel-item-container .text {
+  transition: none !important;
+}
+
+@media only screen and (max-width: 750px) {
+  .panel-preparing .lateral-panel,
+  .panel-preparing .panel-item-container {
+    visibility: hidden;
+  }
+}
+
+/* Très petits écrans : icônes un peu plus petites dans la barre, pour qu'elles ne se touchent pas. */
+@media only screen and (max-width: 360px) {
+  .panel-item-container.hidden .icon {
+    font-size: 16px;
   }
 
-  .panel-item-container a {
-    text-decoration: none;
+  .panel-item-container.hidden .panel-item .icon {
+    width: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .agent-ripple::before,
+  .agent-ripple::after {
+    animation: none;
   }
 
-  .lateral-panel {
-    width: 0px;
-    background-color: transparent;
-    backdrop-filter: blur(0px);
-  }
-
-  .panel-item {
-    margin-top: 20px;
-    margin-left: -10px;
-    color: rgba(0, 0, 0, 0.6);
-  }
-
-  .icon {
-    margin-right: 10px;
-    margin-top: -10px;
-    color: rgba(0, 0, 0, 0.4);
-    font-size: 18px;
-  }
-
-  .panel-item.active .icon {
-    color: rgb(0, 0, 0);
-    font-weight: 500;
-  }
-
-  .text.hidden {
-    display: none;
-  }
-
-  .text.visible {
-    display: none;
-  }
-
-  .panel-item.agent {
-    margin-top: 40px;
+  .lateral-panel,
+  .panel-item-container .panel-item,
+  .panel-item-container .text,
+  .navbar {
+    transition-duration: 0.01s !important;
+    transition-delay: 0s !important;
   }
 }

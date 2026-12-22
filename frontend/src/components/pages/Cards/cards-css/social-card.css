@@ -11,6 +11,12 @@
   align-items: center;
   justify-content: center;
   margin: 20px; /* Ajustement de la marge pour espacer les cartes */
+  transition: transform 0.125s linear(0, 0.06 15%, 0.388 42%, 0.74 70%, 1);
+}
+
+/* Agrandissement au survol : courbe relevée sur l'ancien whileHover de framer-motion. */
+.social-card:hover {
+  transform: scale(1.05);
 }
 
 .social-card-name {

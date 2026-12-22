@@ -1,18 +1,15 @@
-import React, { useState } from 'react';
-import './toggleButton.css';
+'use client';
 
-const ToggleButton = ({ handleToggle }) => {
-  const [isOn, setIsOn] = useState(false);
+import React from 'react';
+import { useLanguage } from '../../../../site/language';
 
-  const handleClick = () => {
-    setIsOn(prevState => !prevState);
-    handleToggle(!isOn);
-  };
+const ToggleButton = ({ handleToggle, isOff }) => {
+  const { t } = useLanguage();
 
   return (
-    <div className={`toggle-button ${isOn ? 'off' : 'on'}`} onClick={handleClick}>
+    <div className={`toggle-button ${isOff ? 'off' : 'on'}`} onClick={handleToggle}>
       <div className="button"></div>
-      <div className="tooltip">{isOn ? 'Panel off' : 'Panel on'}</div>
+      <div className="tooltip">{isOff ? t.panelOff : t.panelOn}</div>
     </div>
   );
 };

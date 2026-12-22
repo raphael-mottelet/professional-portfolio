@@ -1,12 +1,14 @@
 import React from 'react';
-import './pages-style/footer.css';
+import { useLanguage } from '../../site/language';
 
 const Footer = ({ isVisible }) => {
+  const { t } = useLanguage();
   const className = isVisible ? 'footer-offset' : 'footer-center';
 
   return (
     <footer className={className}>
-      <p>© 2024 Raphaël-Mottelet. All rights reserved.</p>
+      {/* Le serveur et le visiteur peuvent ne pas être dans la même année pendant quelques heures. */}
+      <p suppressHydrationWarning>© {new Date().getFullYear()} Raphaël-Mottelet. {t.rights}</p>
     </footer>
   );
 }

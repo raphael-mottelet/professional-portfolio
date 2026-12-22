@@ -1,5 +1,6 @@
+'use client';
+
 import React, { useRef, useEffect, useState } from 'react';
-import './Timelines/education-timeline/timeline.css';
 
 const Timeline = ({ data = {} }) => {
   const [lineTop, setLineTop] = useState(0);
@@ -49,15 +50,20 @@ const Timeline = ({ data = {} }) => {
     window.addEventListener('scroll', handleScroll);
     handleScroll();
 
+    // La ligne centrale suit la hauteur des cartes quand le panneau ou la fenêtre change de taille.
+    const resizeObserver = new ResizeObserver(handleScroll);
+    resizeObserver.observe(timelineRef.current.parentElement);
+
     return () => {
       window.removeEventListener('scroll', handleScroll);
       observer.disconnect();
+      resizeObserver.disconnect();
     };
   }, []);
 
   return (
     <div className="timeline" ref={timelineRef}>
-      <div className="timeline-central-line" style={{ top: `${lineTop}px`, height: `${lineHeight}px` }}></div>
+      <div className="timeline-central-line" style={{ '--line-top': `${lineTop}px`, '--line-height': `${lineHeight}px` }}></div>
       <div className="timeline-items">
         <div className="timeline-item">
           <div className="timeline-dot"></div>

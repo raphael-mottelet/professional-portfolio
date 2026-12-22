@@ -13,7 +13,8 @@
   background-color: rgba(255, 255, 255, 0.8);
   border-radius: 10px;
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  transition: transform 0.415s linear(0, 0.024 16%, 0.07 24%, 0.134 32%, 0.298 40%, 0.522 48%, 0.7 56%, 0.822 64%, 0.904 72%, 0.956 80%, 0.986 88%, 1), box-shadow 0.3s ease;
+  position: relative;
   height: calc(10em + 220px);
   width: 25%;
   margin: 4% auto;
@@ -29,21 +30,78 @@
 
 .hover-message {
   position: absolute;
-  top: 85%;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background-color: rgba(255, 255, 255, 0.35);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
   opacity: 0;
   transition: opacity 0.3s ease-out;
-  color: rgb(80, 0, 104);
-  width: fit-content;
-  height: auto;
-  border-radius: 5px;
-  font-weight: 500;
-  font-size: 1.2rem;
+  color: #d35400;
+  font-weight: 700;
+  font-size: 1.6rem;
+  letter-spacing: 0.05em;
+  text-shadow: 0 1px 6px rgba(255, 255, 255, 0.9);
   pointer-events: none;
 }
 
-.project-card:hover .hover-message {
-  opacity: 1;
-  transition: opacity 0.3s ease-in;
+/* Seulement avec une souris : sur un écran tactile, le survol reste « collé » après un toucher. */
+@media (hover: hover) {
+  .project-card:hover .hover-message {
+    opacity: 1;
+    transition: opacity 0.3s ease-in;
+  }
+}
+
+/* Écran tactile : étiquette qui invite à toucher la fiche, avec un doigt qui tapote. */
+.tap-hint {
+  display: none;
+}
+
+@media (hover: none) {
+  .tap-hint {
+    position: absolute;
+    left: 8px;
+    bottom: 8px;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: 15px;
+    background-color: #d35400;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+    pointer-events: none;
+  }
+
+  .tap-hint-icon {
+    animation: tap-hint 1.6s ease-in-out infinite;
+  }
+}
+
+@keyframes tap-hint {
+  0%, 55%, 100% {
+    transform: translateY(0) scale(1);
+  }
+  70% {
+    transform: translateY(2px) scale(0.85);
+  }
+  80% {
+    transform: translateY(0) scale(1.05);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tap-hint-icon {
+    animation: none;
+  }
 }
 
 .project-card.fade-in {
@@ -60,9 +118,10 @@
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0);
 }
 
+/* Agrandissement au survol : courbe relevée sur l'ancien whileHover de framer-motion. */
 .project-card:hover {
-  transform: scale(1.05) translateY(-10px);
-  transition: transform 0.2s ease;
+  transform: scale(1.05);
+  transition: transform 0.315s linear(0, 0.04 15%, 0.118 26%, 0.228 37%, 0.51 47%, 0.756 58%, 0.896 68%, 0.968 79%, 0.996 90%, 1);
   box-shadow: 0 12px 36px rgba(0, 0, 0, 0.3);
 }
 
@@ -88,23 +147,75 @@
   font-size: 1rem;
   color: #000000;
   text-align: center;
-  margin-top: 2px;
+  margin-top: 8px;
   margin-bottom: 5px;
-  
+  /* L'essentiel seulement : le texte complet est sur la page du projet. */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.project-card:has(.project-card-image) .project-card-description {
+  -webkit-line-clamp: 2;
 }
 
 .project-card-techs {
-  margin-top: 10px;
-  font-size: 18px;
-  font-display:initial ;
-  color: rgba(0, 0, 0, 0.568);
-  font-weight: normal;
+  width: 100%;
+  margin-top: 5px;
+  flex-shrink: 0;
+}
+
+/* Le lien du titre couvre toute la fiche ; celui de GitHub reste cliquable au-dessus. */
+.project-card-open {
+  color: inherit;
+  text-decoration: none;
+}
+
+.project-card-open::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+}
+
+.project-card-open:focus-visible {
+  outline: none;
+}
+
+.project-card-open:focus-visible::after {
+  outline: 3px solid #333;
+  outline-offset: 4px;
+}
+
+.project-card-github,
+.project-card-link {
+  position: relative;
+  z-index: 2;
+  color: #333;
+}
+
+.project-card-github {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  line-height: 0;
+  border-radius: 50%;
+  background-color: #ffffff;
+}
+
+.project-card-github .github-icon {
+  width: 30px;
+  height: 30px;
+  margin: 0;
 }
 
 .project-card-image {
   width: calc(100% - 20px);
   margin-top: 5px;
-  height: calc(100% - 100px);
+  flex: 1 1 0;
+  min-height: 0;
   object-fit: contain;
   border-radius: 5px;
   margin-bottom: 10px;
@@ -129,7 +240,7 @@
     background-color: rgba(255, 255, 255, 0.8);
     border-radius: 10px;
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    transition: transform 0.415s linear(0, 0.024 16%, 0.07 24%, 0.134 32%, 0.298 40%, 0.522 48%, 0.7 56%, 0.822 64%, 0.904 72%, 0.956 80%, 0.986 88%, 1), box-shadow 0.3s ease;
     height: calc(10em + 170px);
     width: 25%;
     margin: 4% auto;
@@ -168,16 +279,12 @@
   
   .project-card-techs {
     margin-top: 5px;
-    font-size: 17px;
-    font-display:initial ;
-    color: rgba(0, 0, 0, 0.568);
-    font-weight: normal;
   }
   
   .project-card-image {
     width: calc(100% - 20px);
     margin-top: 5px;
-    height: calc(100% - 75px);
+    min-height: 0;
     object-fit: contain;
     border-radius: 5px;
     margin-bottom: 10px;
@@ -208,7 +315,7 @@
     background-color: rgba(255, 255, 255, 0.8);
     border-radius: 10px;
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    transition: transform 0.415s linear(0, 0.024 16%, 0.07 24%, 0.134 32%, 0.298 40%, 0.522 48%, 0.7 56%, 0.822 64%, 0.904 72%, 0.956 80%, 0.986 88%, 1), box-shadow 0.3s ease;
     width: 90%;  /* Ajuster la largeur pour mieux utiliser l'espace */
     max-width: 300px;  /* Limite maximale pour la largeur */
     margin: 10px;  /* Marges pour espacer les cartes */
@@ -254,9 +361,5 @@
   
   .project-card-techs {
     margin-top: 5px;
-    font-size: 14px;
-    color: rgba(0, 0, 0, 0.568);
-    font-weight: normal;
-    text-align: center;
   }
 }

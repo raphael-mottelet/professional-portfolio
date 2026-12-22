@@ -1,12 +1,24 @@
+/* Page d'un projet ouverte par son adresse : couleur des projets. */
+.project-direct-page {
+  --page-color: var(--project-color);
+}
+
 .homepage-container {
   font-family: 'Roboto', sans-serif;
   color: #333;
+  /* Couleur de la section à l'écran, fondue au défilement (homepage.jsx, section-page.jsx). */
+  background-color: var(--page-color);
   transition: background-color 0.5s ease-in-out;
   overflow: hidden;
+  /* Coupe aussi ce qui dépasse, mais laisse les étapes de la présentation rester fixes au défilement. */
+  overflow: clip;
+  display: flow-root;
+  /* Garde le fond animé entre la couleur de la page et le contenu. */
+  isolation: isolate;
 }
 
 .content-container {
-  margin-left: 221px;
+  margin-left: calc(var(--panel-width) + 1px);
   transition: margin-left 0.5s ease;
 }
 
@@ -38,13 +50,18 @@
 
 @media only screen and (max-width: 1300px) {
   .content-container {
-    margin-left: 170px;
+    margin-left: calc(var(--panel-width) + 1px);
   }
 
   .section-container h1 {
     font-size: 1.8rem;
     margin-top: 14%;
     color: black;
+  }
+
+  /* Page d'une seule section : le titre commence sous la barre du haut, même panneau ouvert. */
+  .section-page .section-container h1 {
+    margin-top: max(14%, calc(2 * var(--navbar-center) + 20px));
   }
 
   .section-container {
@@ -63,6 +80,14 @@
     align-items: center;
     min-height: 100vh;
     padding: 10px;
+    transition: padding-left 0.5s ease;
+  }
+
+  /* Panneau ouvert : le contenu s'écarte de la pastille d'icônes au lieu de passer dessous.
+     La présentation et les cartes de la formation ont leur propre règle. */
+  .content-container:not(.shift-left) .section-container:not(#presentation):not(#formation),
+  .content-container:not(.shift-left) #formation > h1 {
+    padding-left: 60px;
   }
 
   .content-container {
@@ -79,4 +104,30 @@
     color: black;
   }
   
+}
+
+/* --nav va de 0 (caché) à 1 (en place) pendant les premiers défilements de l'accueil. */
+.with-nav-reveal {
+  --nav: 0;
+}
+
+/* Navigation au clavier : la barre et le panneau sont toujours accessibles. */
+.with-nav-reveal:has(.navbar :focus-visible, .panel-item:focus-visible) {
+  --nav: 1 !important;
+}
+
+.with-nav-reveal .navbar {
+  translate: 0 calc((var(--nav) - 1) * 130%);
+}
+
+.with-nav-reveal .lateral-panel {
+  translate: calc((var(--nav) - 1) * 130%) 0;
+}
+
+.with-nav-reveal .panel-item-container.visible {
+  translate: calc((var(--nav) - 1) * 260px) 0;
+}
+
+.with-nav-reveal .panel-item-container.hidden {
+  translate: 0 calc((var(--nav) - 1) * 160px);
 }

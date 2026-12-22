@@ -1,0 +1,163 @@
+.search {
+  position: relative;
+}
+
+.search-field {
+  position: relative;
+}
+
+/* Au-dessus de la complétion affichée en gris, qui partage exactement ses marges et sa police. */
+.search-field input {
+  position: relative;
+  box-sizing: border-box;
+  font-family: Verdana, Geneva, Tahoma, sans-serif;
+  letter-spacing: normal;
+}
+
+.search-completion {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  box-sizing: border-box;
+  padding: 0 11px;
+  font-family: Verdana, Geneva, Tahoma, sans-serif;
+  font-size: 16px;
+  color: rgba(0, 0, 0, 0.35);
+  white-space: pre;
+  pointer-events: none;
+}
+
+.search-completion > span {
+  visibility: hidden;
+}
+
+.search-results {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 0;
+  width: 420px;
+  max-height: min(60vh, 460px);
+  margin: 0;
+  padding: 6px;
+  box-sizing: border-box;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+  background: rgba(255, 255, 255, 0.96);
+  border-radius: 15px;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.3);
+  font-family: Verdana, Geneva, Tahoma, sans-serif;
+  color: #333;
+}
+
+.search-result {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 10px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.search-result.active {
+  background: rgba(0, 0, 0, 0.08);
+}
+
+.search-result-icon {
+  flex: none;
+  width: 22px;
+  font-size: 17px;
+  color: rgba(0, 0, 0, 0.5);
+}
+
+.search-result-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.search-result-title,
+.search-result-excerpt {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.search-result-title {
+  font-size: 14px;
+}
+
+.search-result-excerpt {
+  font-size: 12px;
+  color: rgba(0, 0, 0, 0.6);
+}
+
+.search-results mark {
+  background: none;
+  color: black;
+  font-weight: bold;
+}
+
+.search-result-category {
+  flex: none;
+  font-size: 11px;
+  color: rgba(0, 0, 0, 0.55);
+}
+
+.search-empty {
+  padding: 12px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+@media only screen and (max-width: 750px) {
+  .search {
+    position: static;
+  }
+
+  .search-completion {
+    font-size: 16px;
+  }
+
+  /* Toute la largeur de l'écran, sous la barre. */
+  .search-results {
+    top: 58px;
+    left: 8px;
+    right: 8px;
+    width: auto;
+  }
+
+  /* Les résultats passent devant les icônes du panneau. */
+  .navbar:has(.search-results) {
+    z-index: 1200;
+  }
+}
+
+/* Résultat choisi : il est encadré un instant quand on arrive dessus sur l'accueil (components/pages/search-index.js). */
+.search-highlight {
+  animation: search-highlight 1800ms ease-in-out;
+}
+
+@keyframes search-highlight {
+  0% {
+    outline: 3px solid rgba(0, 0, 0, 0);
+    outline-offset: 6px;
+  }
+  33.333% {
+    outline: 3px solid rgba(0, 0, 0, 0.75);
+    outline-offset: 6px;
+  }
+  66.667% {
+    outline: 3px solid rgba(0, 0, 0, 0.75);
+    outline-offset: 6px;
+  }
+  100% {
+    outline: 3px solid rgba(0, 0, 0, 0);
+    outline-offset: 6px;
+  }
+}

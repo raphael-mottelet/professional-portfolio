@@ -1,0 +1,100 @@
+# Production. Le même fichier construit les images sur le PC et les lance sur le serveur : voir DEPLOIEMENT.md.
+name: portfolio
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  db:
+    image: portfolio-db
+    pull_policy: never
+    build: ..
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
+      POSTGRES_DB: ${POSTGRES_DB:-}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    # Aucun port publié : seul le backend atteint la base.
+    networks:
+      - backend
+    restart: unless-stopped
+    logging: *logging
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  backend:
+    image: portfolio-backend
+    pull_policy: never
+    build: ../backend
+    init: true
+    env_file:
+      - path: .env
+        required: false  # Absent du PC, où l'on ne fait que construire
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_PORT: "5432"
+      LLM_URL: http://127.0.0.1:8081
+    volumes:
+      - ./media:/app/media
+      - ./translation_models:/app/translation_models
+      - ./llm_models:/app/llm_models
+      - ./geoip:/app/geoip
+    ports:
+      - "127.0.0.1:8000:8000"  # Pour nginx, qui réserve l'administration au VPN
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - backend
+      - frontend
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    logging: *logging
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health/', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+  frontend:
+    image: portfolio-frontend
+    pull_policy: never
+    build: ../frontend
+    environment:
+      # Réseau interne de Docker : Django n'est pas joignable depuis Internet
+      BACKEND_URL: http://backend:8000
+      SITE_ORIGIN: https://mottelet.dev
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - frontend
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    logging: *logging
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/robots.txt').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+volumes:
+  postgres_data:
+
+networks:
+  backend:
+  frontend:

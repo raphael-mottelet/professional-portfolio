@@ -1,0 +1,5 @@
+<section class="carte">
+  <h2>{{ title }}</h2>
+  {% if rows %}<ul class="classement">{% for row in rows %}<li><div><span class="nom" title="{{ row.label }}">{{ row.label }}{% if row.category %} <small>{{ row.category }}</small>{% endif %}</span><span>{{ row.total }}</span></div><i style="width: {{ row.width|stringformat:'.1f' }}%"></i></li>{% endfor %}</ul>
+  {% else %}<p class="vide">Rien sur cette période.</p>{% endif %}
+</section>

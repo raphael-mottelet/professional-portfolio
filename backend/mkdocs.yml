@@ -1,0 +1,33 @@
+site_name: Backend de mottelet.dev
+site_description: Documentation du backend Django du portfolio, et de son agent IA
+docs_dir: docs
+site_dir: site-docs
+theme:
+  name: readthedocs
+  locale: fr
+markdown_extensions:
+  - toc:
+      permalink: true
+  - tables
+  - fenced_code
+  - admonition
+nav:
+  - Vue d'ensemble: index.md
+  - Agent IA:
+      - Fonctionnement: ia/index.md
+      - Intégration de llama.cpp: ia/llama-cpp.md
+      - Règles envoyées au modèle: ia/regles.md
+      - Recherche dans le contexte: ia/recherche.md
+      - Garde-fous: ia/garde-fous.md
+      - Traduction: ia/traduction.md
+      - Journal des questions: ia/journal.md
+      - Réglages et dépannage: ia/reglages.md
+  - API: api.md
+  - Modèles de données: modeles.md
+  - Administration: administration.md
+  - Sécurité: securite.md
+  - Trafic et carte des visiteurs: trafic.md
+  - Configuration: configuration.md
+  - Commandes: commandes.md
+  - Tests: tests.md
+  - Incidents: incidents.md

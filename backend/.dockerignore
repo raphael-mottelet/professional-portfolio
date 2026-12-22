@@ -1,0 +1,22 @@
+# Médias et modèles de traduction : montés depuis le dossier local. Fichiers statiques : recréés au build.
+media
+translation_models
+llm_models
+geoip
+staticfiles
+db.sqlite3
+env
+.venv
+node_modules
+tests
+pytest.ini
+requirements-dev.txt
+**/__pycache__
+**/.pytest_cache
+.env
+.gitignore
+Dockerfile
+.dockerignore
+docs
+mkdocs.yml
+site-docs

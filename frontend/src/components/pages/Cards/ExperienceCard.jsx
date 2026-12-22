@@ -1,12 +1,11 @@
 import React from 'react';
-import './cards-css/experience-card.css';
+import { useLanguage } from '../../../site/language';
+import { toImageUrl } from './image-url';
 
 const ExperienceCard = ({ data }) => {
+  const { t } = useLanguage();
 
-  let imageUrl = data.imageSrc;
-  if (imageUrl.startsWith('http://')) {
-    imageUrl = imageUrl.replace('http://', 'https://');
-  }
+  const imageUrl = toImageUrl(data.imageSrc);
 
   return (
     <div className='card'>
@@ -14,7 +13,7 @@ const ExperienceCard = ({ data }) => {
       <p className="card-title">{data.title}</p>
       <p className="card-status">{data.status}</p>
       <p className="card-description">{data.description}</p>
-      <p className="card-location">Lieux: {data.location}</p>
+      <p className="card-location">{t.location} {data.location}</p>
       <img src={imageUrl} alt={data.title} className="card-image" />
     </div>
   );

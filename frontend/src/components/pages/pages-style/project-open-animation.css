@@ -1,0 +1,226 @@
+/* Ouverture d'un projet depuis sa fiche, et fermeture (components/pages/project-animation.js).
+   La fiche s'agrandit en bulle jusqu'à remplir l'écran, le titre et l'image volent
+   jusqu'à leur place, puis le reste de la page apparaît. Même ressort que
+   l'agrandissement des fiches au survol.
+   Variables mesurées par le JS :
+   --card-left, --card-top, --card-width, --card-height, --card-radius,
+   --card-border-color, --card-background (sur .project-overlay) : la fiche d'origine ;
+   --fly-x, --fly-y, --fly-scale (sur chaque élément .is-flying) : écart avec la fiche ;
+   --rise-index : rang d'apparition des éléments de la page. */
+
+:root {
+  --project-open-duration: 750ms;
+  --project-close-duration: calc(var(--project-open-duration) * 0.85);
+  --project-spring: ease-in-out;
+}
+
+@supports (transition-timing-function: linear(0, 1)) {
+  :root {
+    --project-spring: linear(0, 0.024 16%, 0.07 24%, 0.134 32%, 0.298 40%, 0.522 48%, 0.7 56%, 0.822 64%, 0.904 72%, 0.956 80%, 0.986 88%, 1);
+  }
+}
+
+/* La vraie fiche s'efface pendant que le projet est ouvert : c'est la bulle qui la remplace. */
+.project-card.is-open-in-page {
+  visibility: hidden;
+}
+
+/* --- Ouverture --- */
+
+.project-overlay.is-opening .project-overlay-bubble {
+  animation:
+    project-bubble-grow var(--project-open-duration) var(--project-spring),
+    project-bubble-color var(--project-open-duration) ease-in-out;
+}
+
+.project-overlay.is-opening .is-flying {
+  animation: project-fly-in var(--project-open-duration) var(--project-spring);
+}
+
+.project-overlay.is-opening :is(.gallery-thumbs, .gallery-caption, .gallery-arrow) {
+  animation: project-fade-in 400ms ease-in-out calc(var(--project-open-duration) * 0.8) backwards;
+}
+
+/* Le fond de la galerie apparaît sans bouger, pour ne pas entraîner l'image qui vole. */
+.project-overlay.is-opening :is([data-rise], .project-page-bubble):has([data-fly]) {
+  animation: project-frame-in 400ms ease-in-out calc(var(--project-open-duration) * 0.6) backwards;
+}
+
+/* Même apparition que les autres fiches du site : elles montent en s'éclaircissant. */
+.project-overlay.is-opening :is([data-rise], .project-page-bubble):not(:has([data-fly])) {
+  animation: project-rise-in 500ms ease-in-out calc(var(--project-open-duration) * 0.5 + var(--rise-index, 0) * 70ms) backwards;
+}
+
+/* --- Fermeture : la bulle se referme sur la fiche --- */
+
+.project-overlay.is-closing {
+  pointer-events: none;
+}
+
+.project-overlay.is-closing .project-overlay-bubble {
+  animation:
+    project-bubble-shrink var(--project-close-duration) var(--project-spring) forwards,
+    project-bubble-color var(--project-close-duration) ease-in-out reverse forwards;
+}
+
+.project-overlay.is-closing .is-flying {
+  animation: project-fly-out var(--project-close-duration) var(--project-spring) forwards;
+}
+
+/* Ce qui contient le titre ou l'image en vol perd seulement son cadre ; le reste s'efface. */
+.project-overlay.is-closing :is([data-rise], .gallery-thumbs, .gallery-caption, .gallery-arrow, .project-page-bubble, [data-fly], .gallery-main img):not(.is-flying):has(.is-flying) {
+  animation: project-frame-out 200ms ease-out forwards;
+}
+
+.project-overlay.is-closing :is([data-rise], .gallery-thumbs, .gallery-caption, .gallery-arrow, .project-page-bubble, [data-fly], .gallery-main img):not(.is-flying):not(:has(.is-flying)) {
+  animation: project-fade-out 200ms ease-out forwards;
+}
+
+/* --- Sans fiche d'origine, ou mouvements réduits : simple fondu --- */
+
+.project-overlay.is-appearing {
+  animation: project-fade-in 200ms linear;
+}
+
+.project-overlay.is-disappearing {
+  pointer-events: none;
+  animation: project-fade-out 200ms linear forwards;
+}
+
+/* --- Images clés --- */
+
+@keyframes project-bubble-grow {
+  from {
+    left: var(--card-left);
+    top: var(--card-top);
+    width: var(--card-width);
+    height: var(--card-height);
+    border-radius: var(--card-radius);
+    border-color: var(--card-border-color);
+  }
+  to {
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+    border-color: var(--project-color);
+  }
+}
+
+@keyframes project-bubble-shrink {
+  from {
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+    border-color: var(--project-color);
+  }
+  to {
+    left: var(--card-left);
+    top: var(--card-top);
+    width: var(--card-width);
+    height: var(--card-height);
+    border-radius: var(--card-radius);
+    border-color: var(--card-border-color);
+  }
+}
+
+/* La fiche laisse voir le fond de la page ; la bulle devient opaque dès le départ, pour cacher ce qu'elle recouvre. */
+@keyframes project-bubble-color {
+  0% {
+    background-color: var(--card-background);
+  }
+  15% {
+    background-color: #ffffff;
+  }
+  100% {
+    background-color: var(--project-color);
+  }
+}
+
+@keyframes project-fly-in {
+  from {
+    transform: translate(var(--fly-x), var(--fly-y)) scale(var(--fly-scale));
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes project-fly-out {
+  from {
+    transform: none;
+  }
+  to {
+    transform: translate(var(--fly-x), var(--fly-y)) scale(var(--fly-scale));
+  }
+}
+
+@keyframes project-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes project-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes project-frame-in {
+  from {
+    background-color: transparent;
+    border-color: transparent;
+  }
+}
+
+@keyframes project-frame-out {
+  to {
+    background-color: transparent;
+    border-color: transparent;
+    box-shadow: none;
+  }
+}
+
+@keyframes project-rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* --- Page d'un projet ouverte par son adresse : elle descend en s'effaçant avant de rejoindre l'accueil --- */
+.project-page-direct.is-leaving {
+  animation: project-page-leave 300ms ease-in-out forwards;
+}
+
+@keyframes project-page-leave {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+}
+
+/* La page d'origine ne défile plus tant qu'un projet est ouvert par-dessus ;
+   la place de sa barre de défilement est gardée (--scrollbar-width, mesurée par le JS). */
+html.project-overlay-open {
+  overflow: hidden;
+}
+
+html.project-overlay-open body {
+  padding-right: var(--scrollbar-width, 0px);
+}

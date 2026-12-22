@@ -1,19 +1,48 @@
-import React, { useState } from 'react';
+'use client';
+
+import React, { useEffect, useRef, useState } from 'react';
 import Navbar from './navbar';
 import LateralPanel from './lateral_panel';
-import './pages-style/agent.css';
+import { askAgent } from '../../api/site-api';
+import { useLanguage } from '../../site/language';
+import { usePanel } from './use-lateral-panel';
 
 const Agent = () => {
+  const { t, language } = useLanguage();
   const [userInput, setUserInput] = useState('');
   const [conversation, setConversation] = useState([]);
-  const [panelVisible, setPanelVisible] = useState(true);
+  const [waiting, setWaiting] = useState(false);
+  const boxRef = useRef(null);
+  const { panelVisible, handleTogglePanel, panelClass } = usePanel();
 
   const handleInputChange = (e) => {
     setUserInput(e.target.value);
   };
 
-  const handleSendMessage = () => {
-    if (userInput.trim() === '') return;
+  // La dernière réponse reste visible.
+  useEffect(() => {
+    if (conversation.length) boxRef.current.scrollTop = boxRef.current.scrollHeight;
+  }, [conversation, waiting]);
+
+  const getAnswer = async (question) => {
+    try {
+      const response = await askAgent({ question, language });
+      const data = await response.json();
+      if (response.ok) return { content: data.answer, translations: data.translations };
+      if (response.status === 429) return { error: 'tooMany' };
+      if (!data.code) return { error: 'failed' };
+      return { error: data.code === 'captcha' ? 'captcha' : 'blocked' };
+    } catch (error) {
+      console.error('Error asking the agent:', error);
+      return { error: 'failed' };
+    }
+  };
+
+  // Les réponses déjà affichées suivent le bouton de langue ; les questions restent telles que tapées.
+  const getText = (msg) => (msg.error ? t.agentErrors[msg.error] : msg.translations?.[language] ?? msg.content);
+
+  const handleSendMessage = async () => {
+    if (userInput.trim() === '' || waiting) return;
 
     const newMessage = {
       role: 'user',
@@ -22,40 +51,42 @@ const Agent = () => {
 
     setConversation((prevConversation) => [...prevConversation, newMessage]);
     setUserInput('');
+    setWaiting(true);
+    const answer = await getAnswer(userInput.trim());
+    setConversation((prevConversation) => [...prevConversation, { role: 'assistant', ...answer }]);
+    setWaiting(false);
   };
 
-  const handleTogglePanel = () => {
-    setPanelVisible(!panelVisible);
+  const handleKeyDown = (e) => {
+    if (e.key === 'Enter' && !e.nativeEvent.isComposing) handleSendMessage();
   };
 
   return (
-    <div className='content-container-main'>
+    <div className={`content-container-main ${panelClass}`}>
       <Navbar togglePanel={handleTogglePanel} isVisible={panelVisible} />
       <LateralPanel isVisible={panelVisible} />
       <div className={`content-container ${panelVisible ? 'panel-visible' : 'panel-hidden'}`}>
         <div className="chat-container">
-          <div className="chat-box">
-            <div className="agent-title">Bientôt disponible !</div>
-            <div className="agent-description">
-              Basé sur un modèle d'ia générative léger,
-              ce petit agent IA aura pour rôle d'émuler ma personne pour que vous puissiez poser les questions que vous souhaitez,
-              à n'importe quel moment. Il disposera d'un contexte strict, de manière à ne pas sortir de son rôle. Vous pouvez dès maintenant tester 
-              le chat, mais il n'est utilisable que coté client.
-            </div>
+          <div className="chat-box" ref={boxRef} aria-live="polite">
+            <div className="agent-title">{t.agentTitle}</div>
+            <div className="agent-description">{t.agentDescription}</div>
             {conversation && conversation.map((msg, index) => (
               <div key={index} className={`chat-message ${msg.role}`}>
-                {msg.content}
+                {getText(msg)}
               </div>
             ))}
+            {waiting && <div className="chat-message assistant waiting">{t.agentThinking}</div>}
           </div>
           <div className="chat-input">
             <input 
               type="text" 
               value={userInput} 
               onChange={handleInputChange} 
-              placeholder="Tapez votre message..." 
+              onKeyDown={handleKeyDown}
+              maxLength={300}
+              placeholder={t.agentPlaceholder} 
             />
-            <button onClick={handleSendMessage}>Envoyer</button>
+            <button onClick={handleSendMessage} disabled={waiting}>{t.send}</button>
           </div>
         </div>
       </div>

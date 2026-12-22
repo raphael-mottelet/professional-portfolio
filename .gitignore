@@ -21,3 +21,19 @@ __pycache__/
 
 # Environnement virtuel (si utilisé)
 venv/
+
+# Configuration locale (secrets)
+/.env
+.env
+
+# Base de géolocalisation des adresses IP : téléchargée au démarrage du backend
+geoip/
+
+# Documentation MkDocs générée
+backend/site-docs/
+
+# Fichiers mis de côté avant suppression (livraisons, anciennes versions)
+_to_delete/
+
+# Captures de l'ancien front (référence locale, hors dépôt)
+docs/captures-legacy/
