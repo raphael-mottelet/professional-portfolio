@@ -23,6 +23,10 @@ TOPICS = {
     'Project': 'projet projets réalisation réalisé créer créé développé application site programme jeu technologie technologies compétence compétences langage langages outil outils framework stack project projects built build made skill skills technology language languages tool tools code coder programmation programming développeur developer github',
     'SocialLink': 'réseau réseaux social sociaux contact contacter joindre lien liens profil github linkedin link links network networks reach contact mail email',
 }
+# Précisions qui distinguent une fiche d'une rubrique entière : « expérience préférée » n'est pas « dernière expérience ».
+SPECIFIERS = {stem(word) for word in split(
+    'prefere preferee favori favorite favourite preferred meilleur meilleure best pire worst '
+    'dernier derniere latest last premier premiere first')}
 TOPIC_NAMES = {
     'fr': {'Presentation': 'Présentation', 'Experience': 'Expérience', 'Education': 'Formation', 'Project': 'Projet', 'SocialLink': 'Réseau social'},
     'en': {'Presentation': 'About me', 'Experience': 'Experience', 'Education': 'Education', 'Project': 'Project', 'SocialLink': 'Social network'},
@@ -134,12 +138,20 @@ def search(question, passages):
     frequency = {word: sum(bool(same[word] & p.stems) for p in passages) for word in words}
     covered = [word for word in words if any(same[word] & (p.stems | p.topic) for p in passages)]
     topics = {word for passage in passages for word in passage.topic if not passage.own}
+    # « préférée », « meilleure »... ne disent rien du sujet (NEUTRAL), mais désignent une fiche qui les a dans son
+    # sujet ou ses mots-clés : « Expérience préférée » répond à « quelle est ton expérience préférée ? ».
+    hints = set(get_stems(question, neutral=True)) - words
 
     def score(passage):
-        total = 0
+        total = 10 * len(hints & passage.topic) if passage.own else 0
         for word in words:
             rarity = 2 * math.log(1 + len(passages) / max(1, frequency[word]))
             if passage.own:
+                # Une fiche précisée (« Expérience préférée ») ne répond à un nom de rubrique que si la question
+                # reprend cette précision : sinon elle répondrait à « Quelle est ta dernière expérience ? ».
+                narrowed = passage.topic & SPECIFIERS
+                if word in topics and narrowed and not narrowed & (words | hints):
+                    continue
                 # Le sujet et les mots-clés d'une fiche de contexte passent avant tout le reste.
                 total += 10 if same[word] & passage.topic else 1 + rarity if same[word] & passage.stems else 0
             else:
@@ -158,7 +170,10 @@ def search(question, passages):
 
 
 def complete(found, passages, only_found=False):
-    """Les fiches trouvées, dans la langue du modèle, puis le reste de la table de contexte, dans la limite de ce que le modèle peut lire rapidement."""
+    """Les fiches trouvées, dans la langue du modèle, puis le reste de la table de contexte, dans la limite de ce que le modèle peut lire rapidement.
+
+    Les fiches de contexte passent en tête : écrites par Raphaël pour répondre à une question précise (expérience
+    préférée, disponibilité...), elles priment sur le contenu du site quand les deux parlent du même sujet."""
     sources = list(dict.fromkeys(p.source for p in found))
     first = [p for source in sources for p in passages if p.source == source]
     chosen, size = [], 0
@@ -166,7 +181,9 @@ def complete(found, passages, only_found=False):
         if size + len(passage.text) <= MAX_CONTEXT:
             chosen.append(passage)
             size += len(passage.text)
-    return chosen
+    # Fiches trouvées, puis contenu du site trouvé, puis le reste de la table : voir llm.format_notes.
+    found_own = [p for p in chosen if p.own and p.source in sources]
+    return found_own + [p for p in chosen if not p.own] + [p for p in chosen if p.own and p.source not in sources]
 
 
 def is_empty(question):
