@@ -7,7 +7,7 @@ Tout le contenu du site se modifie ici ; le front n'a ni connexion ni formulaire
 
 | Écran | Particularités |
 |---|---|
-| **Présentation** | Champ unique pour ajouter jusqu'à 3 photos au fond animé (sélection multiple), filigrane en option ; les photos envoyées se réordonnent, se recadrent et se retirent en bas de page ; champ **CV** (PDF) |
+| **Présentation** | Champ unique pour ajouter jusqu'à 3 photos au fond animé (sélection multiple), filigrane en option ; les photos envoyées se réordonnent, se recadrent et se retirent en bas de page ; champs **CV en français** et **CV en anglais** (PDF), un bouton de téléchargement par CV envoyé |
 | **Couleurs du site** | Couleurs de fond par section ; « expériences » vide reprend la couleur extraite de la dernière photo |
 | **Expériences**, **Formations**, **Réseaux** | Formulaires standards |
 | **Projets** | Étiquettes de technologies (saisie rapide par virgules ou recherche), galerie d'images (type, légende, ordre, filigrane), cases du filtre (déployé, repo Git, personnel, entreprise), modifiables aussi depuis la liste |

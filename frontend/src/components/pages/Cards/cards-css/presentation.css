@@ -50,6 +50,10 @@
 /* Bouton « Télécharger mon CV », sous le texte de présentation. */
 .presentation-cv {
   margin-top: 24px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px;
   text-align: center;
   line-height: normal;
   white-space: normal;

@@ -34,3 +34,6 @@ backend/site-docs/
 
 # Fichiers mis de côté avant suppression (livraisons, anciennes versions)
 _to_delete/
+
+# Captures de l'ancien front (référence locale, hors dépôt)
+docs/captures-legacy/

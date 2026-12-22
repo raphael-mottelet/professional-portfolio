@@ -20,7 +20,8 @@ const texts = {
     location: 'Lieu :',
     clickMe: 'cliquez-moi',
     tapMe: 'Touchez pour ouvrir',
-    downloadCv: 'Télécharger mon CV',
+    cvFrench: 'CV en français',
+    cvEnglish: 'English resume',
     filters: { label: 'Filtrer les projets', deployed: 'Déployé', git_repo: 'Repo Git', personal: 'Personnel', company: 'Entreprise', empty: 'Aucun projet ne correspond à ces filtres.' },
     rights: 'Tous droits réservés.',
     project: {
@@ -72,7 +73,8 @@ const texts = {
     location: 'Location:',
     clickMe: 'click me',
     tapMe: 'Tap to open',
-    downloadCv: 'Download my CV',
+    cvFrench: 'CV en français',
+    cvEnglish: 'English resume',
     filters: { label: 'Filter projects', deployed: 'Deployed', git_repo: 'Git repo', personal: 'Personal', company: 'Company', empty: 'No project matches these filters.' },
     rights: 'All rights reserved.',
     project: {

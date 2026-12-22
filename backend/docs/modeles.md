@@ -4,7 +4,7 @@
 
 | Modèle | Champs principaux | Notes |
 |---|---|---|
-| `Presentation` | `image`, `title`, `description`, `firstname`, `name`, `age`, `job`, `cv` | `cv` : PDF de 10 Mo au plus ; un nouveau CV supprime le fichier précédent, comme « Effacer » |
+| `Presentation` | `image`, `title`, `description`, `firstname`, `name`, `age`, `job`, `cv`, `cv_en` | `cv` (français) et `cv_en` (anglais) : PDF de 10 Mo au plus, indépendants ; un nouveau CV supprime le fichier précédent, comme « Effacer » |
 | `PresentationPhoto` | `presentation`, `image`, `framing`, `watermark`, `order`, `cutout_middle`, `cutout_front` | Fond animé de l'accueil, 3 photos au plus ; découpes facultatives (PNG de même proportion) |
 | `SiteColors` | `experience`, `formation`, `projets`, `social`, `project_page` | Une seule ligne ; couleurs normalisées sur six chiffres |
 | `Experience` | `date`, `imageSrc`, `title`, `location`, `status`, `description` | Triées par date décroissante |

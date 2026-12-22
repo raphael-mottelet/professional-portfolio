@@ -16,24 +16,31 @@ class Presentation(models.Model):
     name = models.CharField(max_length=255,default='')
     age = models.CharField(max_length=255,default='')
     job = models.CharField(max_length=255,default='')
-    cv = models.FileField('CV', upload_to='cv/', blank=True, validators=[validate_cv],
-                          help_text="PDF, 10 Mo maximum. Un nouveau CV remplace le précédent ; « Effacer » le retire du site. Le bouton « Télécharger mon CV » n'apparaît que s'il y en a un.")
+    cv = models.FileField('CV en français', upload_to='cv/', blank=True, validators=[validate_cv],
+                          help_text="PDF, 10 Mo maximum. Un nouveau CV remplace le précédent ; « Effacer » le retire du site. Le bouton « CV en français » n'apparaît que s'il y en a un.")
+    cv_en = models.FileField('CV en anglais', upload_to='cv/', blank=True, validators=[validate_cv],
+                             help_text="PDF, 10 Mo maximum. Même fonctionnement, pour le bouton « English resume ».")
 
     def __str__(self):
         return self.title
 
+    CV_FIELDS = ('cv', 'cv_en')
+
     def save(self, *args, **kwargs):
-        old = Presentation.objects.filter(pk=self.pk).values_list('cv', flat=True).first() if self.pk else None
+        old = Presentation.objects.filter(pk=self.pk).values(*self.CV_FIELDS).first() if self.pk else None
         super().save(*args, **kwargs)
         # Un nouveau CV, ou « Effacer », remplace l'ancien : le fichier précédent est supprimé.
-        if old and old != self.cv.name:
-            self.cv.storage.delete(old)
+        for field in self.CV_FIELDS if old else ():
+            file = getattr(self, field)
+            if old[field] and old[field] != file.name:
+                file.storage.delete(old[field])
 
 
 @receiver(post_delete, sender=Presentation)
 def delete_cv_file(sender, instance, **kwargs):
-    if instance.cv:
-        instance.cv.delete(save=False)
+    for field in Presentation.CV_FIELDS:
+        if getattr(instance, field):
+            getattr(instance, field).delete(save=False)
 
 class SiteColors(models.Model):
     """Une seule ligne : couleurs de fond de l'accueil, qui se fondent l'une dans l'autre au défilement."""

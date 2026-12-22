@@ -1,4 +1,4 @@
-"""CV de la présentation : un seul fichier PDF, remplacé à chaque envoi, proposé au téléchargement."""
+"""CV de la présentation, en français et en anglais : un PDF chacun, remplacé à chaque envoi, proposé au téléchargement."""
 import pytest
 from django.core.exceptions import ValidationError
 from django.core.files.uploadedfile import SimpleUploadedFile
@@ -68,4 +68,37 @@ def test_cv_in_the_api_and_the_admin(anonymous, admin):
     response = admin.post(URL.format(item.pk), {
         'title': 'T', 'description': 'D', 'firstname': 'R', 'name': 'M', 'age': '27', 'job': 'Dev', 'cv': pdf(content=b'MZ'),
         'photos-TOTAL_FORMS': 0, 'photos-INITIAL_FORMS': 0})
+    assert response.status_code == 200 and 'pas un PDF valide' in response.content.decode()
+
+
+@pytest.mark.django_db
+def test_english_cv_is_independent(media, anonymous):
+    item = Presentation.objects.create(title='T', description='D', image='p.png', cv=pdf('fr.pdf'), cv_en=pdf('en.pdf'))
+    french, english = media / item.cv.name, media / item.cv_en.name
+    assert anonymous.get('/get_projects/presentation/list/').json()[0]['cv_en'].endswith('.pdf')
+    # Remplacer l'anglais ne touche pas au français.
+    item.cv_en = pdf('en2.pdf')
+    item.save()
+    assert french.exists() and not english.exists() and (media / item.cv_en.name).exists()
+    # « Effacer » l'anglais : son bouton disparaît, le français reste.
+    item.cv_en = ''
+    item.save()
+    assert french.exists() and anonymous.get('/get_projects/presentation/list/').json()[0]['cv_en'] is None
+    item.cv_en = pdf('en3.pdf')
+    item.save()
+    english = media / item.cv_en.name
+    item.delete()
+    assert not french.exists() and not english.exists()
+
+
+@pytest.mark.django_db
+def test_english_cv_in_the_admin(admin):
+    item = Presentation.objects.create(title='T', description='D', image='p.png')
+    data = {'title': 'T', 'description': 'D', 'firstname': 'R', 'name': 'M', 'age': '27', 'job': 'Dev',
+            'photos-TOTAL_FORMS': 0, 'photos-INITIAL_FORMS': 0}
+    response = admin.post(URL.format(item.pk), {**data, 'cv_en': pdf('resume.pdf')})
+    assert response.status_code == 302, response.context['adminform'].form.errors
+    item.refresh_from_db()
+    assert item.cv_en.name.startswith('cv/') and not item.cv
+    response = admin.post(URL.format(item.pk), {**data, 'cv_en': pdf('resume.pdf', b'MZ')})
     assert response.status_code == 200 and 'pas un PDF valide' in response.content.decode()

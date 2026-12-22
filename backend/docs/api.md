@@ -27,7 +27,7 @@ Champs renvoyés (figés par `tests/test_contract.py`) :
 
 | Rubrique | Champs |
 |---|---|
-| presentation | `id, image, title, description, firstname, name, age, job, cv, photos, translations` |
+| presentation | `id, image, title, description, firstname, name, age, job, cv, cv_en, photos, translations` |
 | experience | `id, date, imageSrc, title, location, description, status, translations` |
 | education | `id, date, imageSrc, title, level, location, status, description, translations` |
 | projects | `id, name, imageSrc, techs, github, description, details, technologies, gallery, deployed, git_repo, personal, company, translations` |
@@ -72,6 +72,6 @@ Erreurs de `/agent/ask/` :
 - `Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; sandbox` : un fichier envoyé ne peut
   exécuter aucun code dans le navigateur ;
 - `X-Content-Type-Options: nosniff` ;
-- `Content-Disposition: attachment` pour tout ce qui n'est pas une image (le CV est téléchargé, pas ouvert).
+- `Content-Disposition: attachment` pour tout ce qui n'est pas une image (les CV sont téléchargés, pas ouverts).
 
 Le relais Next.js (`/media/[...path]`) garde ces en-têtes et ajoute un cache d'une heure.

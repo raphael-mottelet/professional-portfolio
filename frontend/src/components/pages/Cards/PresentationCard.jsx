@@ -6,8 +6,11 @@ import PresentationBackground from './PresentationBackground';
 import { toImageUrl } from './image-url';
 import { useLanguage } from '../../../site/language';
 
-// « CV-Raphael-Mottelet.pdf » : nom du fichier enregistré par le visiteur.
-const getCvName = (data) => `${['CV', data.firstname, data.name].filter(Boolean).join('-')}.pdf`
+// « Prénom: Raphaël » → « Raphaël » : le libellé saisi dans l'administration ne va pas dans le nom du fichier.
+const withoutLabel = (value) => (value ?? '').split(':').pop().trim();
+
+// « CV-Raphael-Mottelet.pdf », « Resume-Raphael-Mottelet.pdf » : nom du fichier enregistré par le visiteur.
+const getCvName = (prefix, data) => `${[prefix, withoutLabel(data.firstname), withoutLabel(data.name)].filter(Boolean).join('-')}.pdf`
   .normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w.-]+/g, '-');
 
 const PresentationCard = ({ data, onTone }) => {
@@ -52,13 +55,21 @@ const PresentationCard = ({ data, onTone }) => {
       {lines.map((line, index) => (
         <p key={index} className="typing-animation">{line}</p>
       ))}
-      {/* Le CV s'envoie dans l'administration (Présentation) ; sans CV, pas de bouton. */}
-      {data.cv && (
+      {/* Les CV s'envoient dans l'administration (Présentation) ; un bouton par CV envoyé. */}
+      {(data.cv || data.cv_en) && (
         <div className="presentation-cv">
-          <a className="presentation-cv-button" href={toImageUrl(data.cv)} download={getCvName(data)}>
-            <FaDownload aria-hidden="true" />
-            {t.downloadCv}
-          </a>
+          {data.cv && (
+            <a className="presentation-cv-button" href={toImageUrl(data.cv)} download={getCvName('CV', data)} hrefLang="fr">
+              <FaDownload aria-hidden="true" />
+              {t.cvFrench}
+            </a>
+          )}
+          {data.cv_en && (
+            <a className="presentation-cv-button" href={toImageUrl(data.cv_en)} download={getCvName('Resume', data)} hrefLang="en">
+              <FaDownload aria-hidden="true" />
+              {t.cvEnglish}
+            </a>
+          )}
         </div>
       )}
     </div>

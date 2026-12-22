@@ -68,8 +68,8 @@ def test_only_one_file_input_for_the_background(admin, items):
     PresentationPhoto.objects.create(presentation=items['presentation'], image=upload())
     page = admin.get(URL.format(items['presentation'].pk)).content.decode()
     files = re.findall(r'<input type="file" name="([^"]+)"([^>]*)>', page)
-    # Le portrait, le CV (un PDF, pas une photo), et un champ unique qui accepte plusieurs photos.
-    assert [name for name, _ in files] == ['image', 'cv', 'new_photos'] and 'multiple' in files[2][1]
+    # Le portrait, les CV français et anglais (des PDF, pas des photos), et un champ unique qui accepte plusieurs photos.
+    assert [name for name, _ in files] == ['image', 'cv', 'cv_en', 'new_photos'] and 'multiple' in files[3][1]
     assert 'découpe' not in page
 
 
