@@ -102,7 +102,10 @@ class ProjectImageInline(admin.TabularInline):
 
 
 class ProjectAdmin(admin.ModelAdmin):
-    fields = ['name', 'imageSrc', 'description', 'details', 'techs', 'technologies', 'github']
+    fields = ['name', 'imageSrc', 'description', 'details', 'techs', 'technologies', 'github', ('deployed', 'git_repo', 'personal', 'company')]
+    list_display = ['name', 'deployed', 'git_repo', 'personal', 'company']
+    list_editable = ['deployed', 'git_repo', 'personal', 'company']
+    list_filter = ['deployed', 'git_repo', 'personal', 'company']
     autocomplete_fields = ['technologies']
     inlines = [ProjectImageInline]
     search_fields = ['name', 'techs']

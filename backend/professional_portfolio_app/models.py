@@ -6,7 +6,7 @@ from django.dispatch import receiver
 
 from .photos import optimize_cutout, optimize_gallery, optimize_photo, same_shape
 from .translation import memory
-from .validators import validate_icon_extension, validate_photo_size, validate_upload_size
+from .validators import validate_cv, validate_icon_extension, validate_photo_size, validate_upload_size
 
 class Presentation(models.Model):
     image = models.ImageField(upload_to='presentation_images/', validators=[validate_upload_size])
@@ -16,9 +16,24 @@ class Presentation(models.Model):
     name = models.CharField(max_length=255,default='')
     age = models.CharField(max_length=255,default='')
     job = models.CharField(max_length=255,default='')
+    cv = models.FileField('CV', upload_to='cv/', blank=True, validators=[validate_cv],
+                          help_text="PDF, 10 Mo maximum. Un nouveau CV remplace le précédent ; « Effacer » le retire du site. Le bouton « Télécharger mon CV » n'apparaît que s'il y en a un.")
 
     def __str__(self):
         return self.title
+
+    def save(self, *args, **kwargs):
+        old = Presentation.objects.filter(pk=self.pk).values_list('cv', flat=True).first() if self.pk else None
+        super().save(*args, **kwargs)
+        # Un nouveau CV, ou « Effacer », remplace l'ancien : le fichier précédent est supprimé.
+        if old and old != self.cv.name:
+            self.cv.storage.delete(old)
+
+
+@receiver(post_delete, sender=Presentation)
+def delete_cv_file(sender, instance, **kwargs):
+    if instance.cv:
+        instance.cv.delete(save=False)
 
 class SiteColors(models.Model):
     """Une seule ligne : couleurs de fond de l'accueil, qui se fondent l'une dans l'autre au défilement."""
@@ -149,6 +164,10 @@ class Experience(models.Model):
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='ongoing')
     description = models.TextField()
 
+    class Meta:
+        # Du plus récent au plus ancien, partout : site, administration, agent et recherche.
+        ordering = ['-date', '-id']
+
     def __str__(self):
         return self.title
 
@@ -193,6 +212,11 @@ class Project(models.Model):
     techs = models.CharField(max_length=500, blank=True, help_text='Saisie rapide, séparée par des virgules : chaque nom devient une étiquette. Se met à jour seul quand les technologies ci-dessous changent.')
     technologies = models.ManyToManyField(Technology, blank=True, related_name='projects', verbose_name='technologies', help_text="Étiquettes de la fiche. Taper un nom pour le chercher, ou « + » pour l'ajouter.")
     github = models.URLField(blank=True, null=True)
+    # Cases du filtre de la section projets.
+    deployed = models.BooleanField('déployé', default=False, help_text='Le projet est en ligne.')
+    git_repo = models.BooleanField('repo Git', default=False, help_text='Le code est sur un dépôt Git.')
+    personal = models.BooleanField('projet personnel', default=False)
+    company = models.BooleanField('projet en entreprise', default=False)
 
     def __str__(self):
         return self.name
