@@ -35,7 +35,7 @@ TOPIC_NAMES = {
 SYNONYMS = {}
 for line in """
 loisir loisirs hobby hobbies passion passions passionné activité activités libre détente leisure interests interest fun
-disponible disponibilité dispo libre commencer débuter préavis available availability start notice
+disponible disponibilité dispo commencer débuter préavis available availability start notice
 recruter embaucher engager embauche recrutement cdi cdd contrat freelance hire recruit contract
 permis conduire véhicule voiture driving licence license car
 langue langues anglais espagnol allemand bilingue language languages english spanish german fluent
@@ -71,6 +71,8 @@ class Passage:
     own: bool = False
     # Fiche d'où vient ce passage : la même dans les deux langues.
     source: tuple = ()
+    # Date d'une expérience, pour la remettre dans l'ordre chronologique.
+    when: object = None
 
 
 def collect(settings, language):
@@ -124,6 +126,7 @@ def build(item, language, known):
     topic = {stem(word) for word in split(TOPICS.get(name, '') or f'{item.keywords} {title}') if word not in STOPWORDS}
     return [Passage(
         title=f'{prefix}{title}', text=part, own=own, topic=topic, source=(name, item.pk),
+        when=item.date if name == 'Experience' else None,
         stems=set(get_stems(f'{title} {part} {"" if own else both}', neutral=True))) for part in cut(text)]
 
 
@@ -177,13 +180,20 @@ def complete(found, passages, only_found=False):
     sources = list(dict.fromkeys(p.source for p in found))
     first = [p for source in sources for p in passages if p.source == source]
     chosen, size = [], 0
-    for passage in first + [p for p in passages if not only_found and p.own and p.source not in sources]:
+    # Le reste de la table seulement quand rien n'a été trouvé (« Que fais-tu le week-end ? ») : sinon le modèle
+    # récite toutes les fiches (disponibilité, lieu, contact...) en réponse à une question qui n'en demande qu'une.
+    rest = [] if found or only_found else [p for p in passages if p.own and p.source not in sources]
+    for passage in first + rest:
         if size + len(passage.text) <= MAX_CONTEXT:
             chosen.append(passage)
             size += len(passage.text)
     # Fiches trouvées, puis contenu du site trouvé, puis le reste de la table : voir llm.format_notes.
     found_own = [p for p in chosen if p.own and p.source in sources]
-    return found_own + [p for p in chosen if not p.own] + [p for p in chosen if p.own and p.source not in sources]
+    site = [p for p in chosen if not p.own]
+    # Les expériences, de la plus récente à la plus ancienne, à leur place parmi le contenu du site.
+    dated = iter(sorted((p for p in site if p.when), key=lambda p: p.when, reverse=True))
+    site = [next(dated) if p.when else p for p in site]
+    return found_own + site + [p for p in chosen if p.own and p.source not in sources]
 
 
 def is_empty(question):

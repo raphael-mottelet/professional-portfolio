@@ -137,6 +137,9 @@ def ask(question, history, passages, language):
         _turn.release()
 
 
+MAX_SENTENCES = 3
+
+
 def clean(text, is_cut):
     """Texte simple, sans mise en forme ni phrase coupée. None si le modèle dit ne pas savoir."""
     text = re.sub(r'\*\*|__|^#+ ', '', text, flags=re.M).strip().strip('"“”').strip()
@@ -144,4 +147,6 @@ def clean(text, is_cut):
         return None
     if is_cut:
         text = re.sub(r'(?<=[.!?])[^.!?]*$', '', text)
-    return ' '.join(text.split())
+    # Trois phrases au plus, comme le demandent les règles : au-delà, le modèle récite ses notes.
+    sentences = re.split(r'(?<=[.!?])\s+', ' '.join(text.split()))
+    return ' '.join(sentences[:MAX_SENTENCES])

@@ -88,6 +88,7 @@ apparaîtraient dans le contenu sont retirées : une note ne peut pas fermer la 
 - gras, italique et titres Markdown retirés, guillemets autour de la réponse retirés ;
 - `UNKNOWN` n'importe où → `None` : le modèle n'a pas trouvé, on passe à l'extrait ;
 - réponse coupée par `max_tokens` → la dernière phrase incomplète est retirée ;
+- trois phrases au plus (`MAX_SENTENCES`) : au-delà, le modèle récite ses notes ;
 - espaces normalisés.
 
 ## Utiliser un modèle sur une autre machine
