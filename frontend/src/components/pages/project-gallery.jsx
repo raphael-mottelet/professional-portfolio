@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { FaChevronLeft, FaChevronRight, FaTimes } from 'react-icons/fa';
-import { useLanguage } from '../../lib/language';
+import { useLanguage } from '../../site/language';
 
 // Galerie d'un projet : une grande image, ses vignettes, et l'affichage en plein écran.
 const ProjectGallery = ({ images, name }) => {

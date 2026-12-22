@@ -28,3 +28,6 @@ venv/
 
 # Base de géolocalisation des adresses IP : téléchargée au démarrage du backend
 geoip/
+
+# Documentation MkDocs générée
+backend/site-docs/

@@ -1,4 +1,4 @@
-/* Ouverture d'un projet depuis sa fiche, et fermeture (lib/project-animation.js).
+/* Ouverture d'un projet depuis sa fiche, et fermeture (components/pages/project-animation.js).
    La fiche s'agrandit en bulle jusqu'à remplir l'écran, le titre et l'image volent
    jusqu'à leur place, puis le reste de la page apparaît. Même ressort que
    l'agrandissement des fiches au survol.

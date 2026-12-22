@@ -2,7 +2,7 @@ import ToggleButton from './buttons/toggle_button/toggleButton';
 import SearchBar from './search-bar';
 import LanguageButton from './buttons/language_button/languageButton';
 import React from 'react';
-import { useLanguage } from '../../lib/language';
+import { useLanguage } from '../../site/language';
 
 const Navbar = ({ togglePanel, isVisible }) => {
     const { t } = useLanguage();

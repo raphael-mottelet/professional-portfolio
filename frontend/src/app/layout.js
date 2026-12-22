@@ -1,9 +1,9 @@
 import { headers } from 'next/headers';
 import { config } from '@fortawesome/fontawesome-svg-core';
 import '@fortawesome/fontawesome-svg-core/styles.css';
-import { LanguageProvider } from '../lib/language';
-import { ColorsProvider } from '../lib/colors';
-import { loadColors, loadContent } from '../lib/server/backend';
+import { LanguageProvider } from '../site/language';
+import { ColorsProvider } from '../site/colors';
+import { loadColors, loadContent } from '../api/server/django';
 import SiteContent from '../components/site-content';
 import Captcha from '../components/popup/captcha';
 import Visits from '../components/visits';

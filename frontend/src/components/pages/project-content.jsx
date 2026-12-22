@@ -1,7 +1,7 @@
 import React from 'react';
 import { FaGithub, FaTimes } from 'react-icons/fa';
-import { useLanguage } from '../../lib/language';
-import { getImages, getTechs } from '../../lib/projects';
+import { useLanguage } from '../../site/language';
+import { getImages, getTechs } from './project-images';
 import ProjectGallery from './project-gallery';
 import TechTags from './Cards/TechTags';
 

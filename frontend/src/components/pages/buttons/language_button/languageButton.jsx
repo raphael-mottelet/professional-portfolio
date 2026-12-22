@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { useLanguage } from '../../../../lib/language';
+import { useLanguage } from '../../../../site/language';
 
 // Même bouton que celui du panneau (toggleButton.css), avec le drapeau de la langue active en fond.
 const LanguageButton = () => {

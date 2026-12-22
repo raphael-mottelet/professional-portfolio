@@ -1,9 +1,9 @@
 'use client';
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { fetchChallenge, verifyCaptcha } from '../../lib/api';
-import { registerCaptcha, setPass, solve } from '../../lib/captcha';
-import { useLanguage } from '../../lib/language';
+import { fetchChallenge, verifyCaptcha } from '../../api/site-api';
+import { registerCaptcha, setPass, solve } from './captcha-pass';
+import { useLanguage } from '../../site/language';
 
 const wait = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 

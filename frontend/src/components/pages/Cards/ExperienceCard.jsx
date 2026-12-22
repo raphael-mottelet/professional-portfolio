@@ -1,6 +1,6 @@
 import React from 'react';
-import { useLanguage } from '../../../lib/language';
-import { toImageUrl } from '../../../lib/image-url';
+import { useLanguage } from '../../../site/language';
+import { toImageUrl } from './image-url';
 
 const ExperienceCard = ({ data }) => {
   const { t } = useLanguage();

@@ -1,4 +1,4 @@
-import { read } from '../../../lib/server/backend';
+import { read } from '../../../api/server/django';
 
 const KEPT = ['content-type', 'content-length', 'last-modified', 'content-security-policy', 'content-disposition', 'x-content-type-options'];
 

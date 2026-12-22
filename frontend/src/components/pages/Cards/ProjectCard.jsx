@@ -1,7 +1,7 @@
 import React from 'react';
-import { useLanguage } from '../../../lib/language';
+import { useLanguage } from '../../../site/language';
 import { FaGithub, FaHandPointer } from 'react-icons/fa';
-import { getImages, getProjectPath, getTechs } from '../../../lib/projects';
+import { getImages, getProjectPath, getTechs } from '../project-images';
 import TechTags from './TechTags';
 
 const ProjectCard = ({ data }) => {

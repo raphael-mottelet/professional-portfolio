@@ -1,5 +1,5 @@
 import React from 'react';
-import { toImageUrl } from '../../../lib/image-url';
+import { toImageUrl } from './image-url';
 
 const SocialLink = ({ data, isInline }) => {
 

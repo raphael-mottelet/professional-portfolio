@@ -2,8 +2,8 @@
 
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
-import { getProjectId } from '../../lib/projects';
-import { getCard, playEnter, playExit } from '../../lib/project-animation';
+import { getProjectId } from './project-images';
+import { getCard, playEnter, playExit } from './project-animation';
 import ProjectContent from './project-content';
 
 // Page d'un projet ouverte depuis sa fiche : la fiche s'agrandit jusqu'à remplir l'écran, puis s'y referme.

@@ -6,10 +6,10 @@ import LateralPanel from './lateral_panel';
 import Footer from './footer';
 import ProjectOverlay from './project-overlay';
 import { Section } from './homepage';
-import { fetchList } from '../../lib/api';
-import { useSectionColors } from '../../lib/colors';
-import { useLanguage } from '../../lib/language';
-import { usePanel } from '../../lib/use-panel';
+import { fetchList } from '../../api/site-api';
+import { useSectionColors } from '../../site/colors';
+import { useLanguage } from '../../site/language';
+import { usePanel } from './use-lateral-panel';
 
 import ExperienceCard from './Cards/ExperienceCard';
 import EducationCard from './Cards/EducationCard';

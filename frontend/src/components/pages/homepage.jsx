@@ -3,11 +3,11 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Navbar from './navbar';
 import LateralPanel from './lateral_panel';
-import { fetchList } from '../../lib/api';
-import { useSectionColors, withTone } from '../../lib/colors';
-import { useLanguage } from '../../lib/language';
-import { goTo, setSearchContent } from '../../lib/search';
-import { usePanel } from '../../lib/use-panel';
+import { fetchList } from '../../api/site-api';
+import { useSectionColors, withTone } from '../../site/colors';
+import { useLanguage } from '../../site/language';
+import { goTo, setSearchContent } from './search-index';
+import { usePanel } from './use-lateral-panel';
 
 import ExperienceCard from './Cards/ExperienceCard';
 import PresentationCard from './Cards/PresentationCard';
