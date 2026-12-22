@@ -3,7 +3,7 @@ from django.contrib import admin
 from django.urls import include, path, re_path
 from django.views.generic import RedirectView
 
-from ai_agent_app.views import AskView
+from ai_agent_app.views import AskView, HistoryView
 from backend.views import health, serve_media
 from professional_portfolio_app.views import SiteColorsView
 from visitors_app.views import ChallengeView, VerifyView, VisitView, robots, trap
@@ -21,6 +21,7 @@ urlpatterns = [
     path('captcha/challenge/', ChallengeView.as_view()),
     path('captcha/verify/', VerifyView.as_view()),
     path('agent/ask/', AskView.as_view()),
+    path('agent/history/', HistoryView.as_view()),
     path('visits/', VisitView.as_view()),
     path('trap/', trap),
     path('robots.txt', robots),

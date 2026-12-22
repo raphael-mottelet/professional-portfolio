@@ -45,3 +45,19 @@ footer p {
         margin-right: 0;
     }
 }
+
+/* Lien vers les mentions légales, à la suite des droits. */
+.footer-separator {
+    margin: 0 10px;
+}
+
+.footer-legal-link {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.footer-legal-link:hover,
+.footer-legal-link:focus-visible {
+    color: #ffffff;
+}

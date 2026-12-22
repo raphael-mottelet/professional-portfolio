@@ -8,6 +8,7 @@ from visitors_app.network import get_client_ip
 from visitors_app.views import PublicView
 
 from . import guard
+from .models import AgentQuestion
 from .service import answer
 
 
@@ -17,6 +18,10 @@ class MinuteThrottle(AnonRateThrottle):
 
 class DayThrottle(AnonRateThrottle):
     scope = 'agent-day'
+
+
+class HistoryThrottle(AnonRateThrottle):
+    scope = 'agent-history'
 
 
 class HasCaptchaPass(BasePermission):
@@ -44,3 +49,19 @@ class AskView(PublicView):
         language = 'en' if data.get('language') == 'en' else 'fr'
         texts = answer(question, language, request.META['HTTP_X_CAPTCHA_PASS'], get_client_ip(request))
         return Response({'answer': texts[language], 'translations': texts})
+
+
+class HistoryView(PublicView):
+    """Échanges déjà eus depuis la même adresse IP : la conversation reste affichée d'une visite à l'autre.
+
+    Ils disparaissent avec le journal (Réglages de l'agent > Conservation des questions)."""
+    throttle_classes = [HistoryThrottle]
+    LENGTH = 20
+
+    def get(self, request):
+        ip = get_client_ip(request)
+        rows = AgentQuestion.objects.filter(ip=ip).only('question', 'answer', 'translations', 'language')[:self.LENGTH]
+        return Response({'history': [
+            {'question': row.question, 'answer': row.answer, 'language': row.language,
+             'translations': row.translations or {row.language: row.answer}}
+            for row in reversed(rows)]})

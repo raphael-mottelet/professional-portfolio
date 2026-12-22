@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import Navbar from './navbar';
 import LateralPanel from './lateral_panel';
-import { askAgent } from '../../api/site-api';
+import { askAgent, fetchAgentHistory } from '../../api/site-api';
 import { useLanguage } from '../../site/language';
 import { usePanel } from './use-lateral-panel';
 
@@ -18,6 +18,27 @@ const Agent = () => {
   const handleInputChange = (e) => {
     setUserInput(e.target.value);
   };
+
+  // Les échanges précédents, depuis la même adresse IP, reviennent avant toute nouvelle question.
+  useEffect(() => {
+    let cancelled = false;
+    fetchAgentHistory()
+      .then((response) => (response.ok ? response.json() : { history: [] }))
+      .then(({ history }) => {
+        if (cancelled || !history?.length) return;
+        const previous = history.flatMap((row) => [
+          { role: 'user', content: row.question },
+          { role: 'assistant', content: row.answer, translations: row.translations },
+        ]);
+        setConversation((current) => [...previous, ...current]);
+      })
+      .catch(() => {
+        // Sans historique, l'agent fonctionne normalement.
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   // La dernière réponse reste visible.
   useEffect(() => {

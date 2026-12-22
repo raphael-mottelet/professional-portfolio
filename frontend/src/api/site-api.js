@@ -26,6 +26,9 @@ export const askAgent = async (data) => {
   return code === 'captcha' && await requestCaptcha() ? send() : response;
 };
 
+// Échanges déjà eus depuis la même adresse IP, réaffichés à l'ouverture de l'agent.
+export const fetchAgentHistory = () => fetch('/ask/history', { cache: 'no-store' });
+
 export const fetchChallenge = () => fetch('/captcha/challenge', { cache: 'no-store' });
 
 export const verifyCaptcha = (data) => post('/captcha/verify', data);

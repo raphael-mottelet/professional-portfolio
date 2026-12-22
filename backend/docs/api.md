@@ -53,6 +53,7 @@ Sans compte ni cookie (`PublicView`).
 | GET | `/captcha/challenge/` | — | `{salt, target, max, signature}` | 20/min |
 | POST | `/captcha/verify/` | `{salt, target, signature, number}` | `{pass}` ou 400 | 20/min |
 | POST | `/agent/ask/` | `{question, language}` + en-tête `X-Captcha-Pass` | `{answer, translations}` | 8/min, 80/jour |
+| GET | `/agent/history/` | — | `{history: [{question, answer, language, translations}]}` : 20 derniers échanges de la même adresse IP | 30/min |
 | POST | `/visits/` | `{events: [{kind, path, category, element, referrer}]}` (20 au plus) | 204 | 60/min |
 | GET | `/trap/` | — | Bloque l'adresse (sauf moteurs de recherche) | — |
 

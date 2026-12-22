@@ -11,8 +11,9 @@ Chaque question passée par `service.answer` crée une ligne `AgentQuestion`.
 | `reason` | Pourquoi (refus, extrait, phrase retirée) |
 | `language` | `fr` ou `en` |
 | `ip` | Adresse du visiteur ; vide pour les questions enregistrées avant l'ajout du champ |
+| `translations` | Réponse en français et en anglais, pour l'historique réaffiché au visiteur ; vide avant l'ajout du champ |
 
-Ne sont pas gardés : la conversation complète (seulement 2 échanges en cache, 30 min), l'identité du visiteur.
+Le visiteur retrouve ses 20 derniers échanges, par adresse IP ([Fonctionnement](index.md#historique-affiche-au-visiteur)). L'identité du visiteur n'est pas gardée.
 
 ## Lire le journal
 
@@ -37,7 +38,7 @@ dans la politique de confidentialité du site sont conseillées.
 | Clé | Contenu | Durée |
 |---|---|---|
 | `agent:<empreinte>` | Résultat pour une question, un historique, une langue et un contexte donnés | 1 h |
-| `agent-history:<empreinte du jeton de captcha>` | Sujet et 2 derniers échanges | 30 min |
+| `agent-history:<empreinte de l'adresse IP>` | Sujet et 2 derniers échanges | 30 min |
 | `llm-down` | Modèle injoignable | 30 s |
 
 Le cache est en mémoire du processus (`LocMemCache`) : il se vide au redémarrage du conteneur. Une modification
