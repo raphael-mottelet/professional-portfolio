@@ -1,16 +1,17 @@
 import { useEffect, useState } from 'react';
 
-// Mobile et tablette : même limite que les media queries tablette du CSS (1400 px, iPad Pro à l'horizontale compris).
-const MOBILE_OR_TABLET = '(max-width: 1400px)';
+// Tablette : entre les media queries mobiles (750 px) et tablette (1400 px, iPad Pro à l'horizontale compris) du CSS.
+const TABLET = '(min-width: 751px) and (max-width: 1400px)';
 
-// Panneau latéral ouvert par défaut sur mobile et tablette, fermé sur ordinateur (barre du haut seule).
+// Panneau latéral ouvert par défaut sur tablette ; fermé sur mobile, pour laisser toute la largeur au contenu,
+// et sur ordinateur (barre du haut seule).
 // ready passe à true une fois l'écran connu : avant, rien n'est animé.
 export const usePanel = () => {
   const [panelVisible, setPanelVisible] = useState(false);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    setPanelVisible(window.matchMedia(MOBILE_OR_TABLET).matches);
+    setPanelVisible(window.matchMedia(TABLET).matches);
     // Deux images plus tard, la bonne disposition est affichée : les animations peuvent reprendre.
     let frame = requestAnimationFrame(() => {
       frame = requestAnimationFrame(() => setReady(true));

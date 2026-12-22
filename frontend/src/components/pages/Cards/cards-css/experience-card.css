@@ -174,8 +174,10 @@
     margin-bottom: 200px;
   }
 
+  /* Hauteur selon le contenu : un long texte ne pousse plus le logo hors de la carte. */
   .card {
-    height: calc(16em + 25px);
+    height: auto;
+    min-height: calc(16em + 25px);
     width: 90%;
     padding: 5px;
     margin: 4% auto 50px auto; /* Add margin-bottom to separate cards */
@@ -186,6 +188,7 @@
   }
 
   .card-image {
+    flex-shrink: 0;
     margin-top: 10px;
     width: 100%;
     height: auto;
@@ -231,7 +234,8 @@
 
 @media only screen and (max-width: 615px) {
   .card {
-    height: calc(17em + 25px);
+    height: auto;
+    min-height: calc(17em + 25px);
     width: 90%;
     padding: 5px;
     margin: 4% auto;

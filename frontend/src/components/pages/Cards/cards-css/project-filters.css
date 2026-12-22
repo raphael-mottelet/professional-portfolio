@@ -91,16 +91,11 @@
   .project-filters {
     width: 100%;
     margin: 0 auto 20px;
-    padding: 0 10px 0 60px;
+    padding: 0 10px;
     box-sizing: border-box;
     display: grid;
     grid-template-columns: repeat(2, max-content);
     gap: 10px 24px;
-    transition: padding-left 0.5s ease;
-  }
-
-  .shift-left .project-filters {
-    padding-left: 10px;
   }
 
   .project-filter {

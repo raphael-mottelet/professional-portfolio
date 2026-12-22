@@ -29,7 +29,7 @@ class PresentationSerializer(TranslatedSerializer):
 
     class Meta:
         model = Presentation
-        fields = ('id','image', 'title','description', 'firstname', 'name', 'age', 'job', 'photos', 'translations')
+        fields = ('id','image', 'title','description', 'firstname', 'name', 'age', 'job', 'cv', 'photos', 'translations')
         extra_kwargs = {
             'image': {'required': False},
             'title': {'required': False},
@@ -38,7 +38,7 @@ class PresentationSerializer(TranslatedSerializer):
             'name': {'required': False},
             'age': {'required': False},
             'job': {'required': False},
-
+            'cv': {'required': False},
         }
 
 class ExperienceSerializer(TranslatedSerializer):

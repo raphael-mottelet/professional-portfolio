@@ -5,7 +5,7 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from .conftest import PREFIXES
 
 FIELDS = {
-    'presentation': ['id', 'image', 'title', 'description', 'firstname', 'name', 'age', 'job', 'photos', 'translations'],
+    'presentation': ['id', 'image', 'title', 'description', 'firstname', 'name', 'age', 'job', 'cv', 'photos', 'translations'],
     'experience': ['id', 'date', 'imageSrc', 'title', 'location', 'description', 'status', 'translations'],
     'education': ['id', 'date', 'imageSrc', 'title', 'level', 'location', 'status', 'description', 'translations'],
     'projects': ['id', 'name', 'imageSrc', 'techs', 'github', 'description', 'details', 'technologies', 'gallery', 'deployed', 'git_repo', 'personal', 'company', 'translations'],

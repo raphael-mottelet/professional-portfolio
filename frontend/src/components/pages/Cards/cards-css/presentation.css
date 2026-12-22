@@ -47,6 +47,41 @@
   opacity: 1;
 }
 
+/* Bouton « Télécharger mon CV », sous le texte de présentation. */
+.presentation-cv {
+  margin-top: 24px;
+  text-align: center;
+  line-height: normal;
+  white-space: normal;
+}
+
+.presentation-cv-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 28px;
+  border-radius: 30px;
+  background-color: #1e1e1e;
+  color: #ffffff;
+  font-family: Arial, sans-serif;
+  font-size: 18px;
+  font-weight: bold;
+  text-decoration: none;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.presentation-cv-button:hover {
+  background-color: #000000;
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.3);
+}
+
+.presentation-cv-button:focus-visible {
+  outline: 3px solid #333;
+  outline-offset: 4px;
+}
+
 .presentation-card-image {
   width: 270px;
   height: 270px;
@@ -382,6 +417,11 @@
 
   .presentation-text .presentation-card-description {
     padding: 10px 20px;
+  }
+
+  .presentation-cv-button {
+    padding: 10px 20px;
+    font-size: 15px;
   }
 
   /* Place de la pastille d'icônes quand le panneau est ouvert. */

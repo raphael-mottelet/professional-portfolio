@@ -1,6 +1,6 @@
 import React from 'react';
 import { useLanguage } from '../../../lib/language';
-import { FaGithub } from 'react-icons/fa';
+import { FaGithub, FaHandPointer } from 'react-icons/fa';
 import { getImages, getProjectPath, getTechs } from '../../../lib/projects';
 import TechTags from './TechTags';
 
@@ -24,7 +24,9 @@ const ProjectCard = ({ data }) => {
       </p>
       <TechTags names={getTechs(data)} rows={2} className="project-card-techs" />
       <p className="project-card-description">{data.description}</p>
+      {/* Ordinateur : la fiche se floute au survol. Mobile, sans survol : une étiquette invite à toucher. */}
       <div className="hover-message">{t.clickMe}</div>
+      <div className="tap-hint" aria-hidden="true"><FaHandPointer className="tap-hint-icon" />{t.tapMe}</div>
       {imageUrl && <img src={imageUrl} className="project-card-image" alt={data.name} />}
       {data.github && (
         <a

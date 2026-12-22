@@ -88,7 +88,8 @@ const LateralPanel = ({ isVisible, activeColor }) => {
             aria-label={t.nav.agent}
             onClick={() => toggleTextVisibility(sections.length)}
           >
-            <FontAwesomeIcon icon={faRobot} className="icon" />
+            {/* Centre de l'ondulation qui signale l'agent (lateral_panel.css). */}
+            <span className="agent-ripple" aria-hidden="true"><FontAwesomeIcon icon={faRobot} className="icon" /></span>
             <span className={`text ${visibleText === sections.length ? 'visible' : 'hidden'}`}>{t.nav.agent}</span>
           </button>
         </Link>
