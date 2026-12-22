@@ -31,3 +31,6 @@ geoip/
 
 # Documentation MkDocs générée
 backend/site-docs/
+
+# Fichiers mis de côté avant suppression (livraisons, anciennes versions)
+_to_delete/
