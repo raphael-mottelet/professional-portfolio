@@ -89,7 +89,7 @@ const texts = {
       kinds: { preview: 'Preview', diagram: 'Diagram', architecture: 'Architecture' },
     },
     agentTitle: 'Ask me anything about my work',
-    agentDescription: 'Based on a lightweight generative AI model, this small AI agent speaks on my behalf, so you can ask any question you like, at any time. It has a strict context, so that it never steps out of its role. Like any AI, it can make mistakes.',
+    agentDescription: 'Based on a lightweight generative AI model, this small AI agent speaks on my behalf, so you can ask any question you like, at any time. It has a strict context, so that it never steps out of its role. Like any AI, it can make mistakes. I have self hosted this model with my own data, so it might takes from 1 to 2 minutes for it to respond.',
     agentPlaceholder: 'Type your message...',
     agentThinking: 'Thinking...',
     agentErrors: {
