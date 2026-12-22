@@ -68,7 +68,11 @@ Trois parties, dans cet ordre, tant que le total reste sous **4 500 caractères*
 
 1. **Réponses de Raphaël** : les fiches de contexte trouvées ;
 2. **Contenu de son site** : les passages du site trouvés ;
-3. **Autres notes de Raphaël** : le reste des fiches de contexte.
+3. **Autres notes de Raphaël** : le reste des fiches de contexte, **seulement si rien n'a été trouvé** (question
+   personnelle sans mot connu, comme « Que fais-tu le dimanche ? »). Sinon le modèle récitait toutes les fiches
+   (disponibilité, lieu, contact) en réponse à une question qui n'en demandait qu'une.
+
+Les expériences du site sont remises de la plus récente à la plus ancienne, à leur place parmi les passages.
 
 Les règles demandent au modèle de répondre à partir de la première partie seule quand elle couvre la question. Sans
 cet ordre, une fiche « Expérience préférée : BNBXTECH » arrivait après trois expériences du site, et le petit modèle

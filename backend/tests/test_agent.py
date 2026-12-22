@@ -544,4 +544,36 @@ def test_latest_experience_is_not_answered_by_the_favourite_card(ask, model):
     model.text = 'Ma dernière expérience est à la DGFIP, en 2026.'
     ask('Quelle est ta dernière expérience ?')
     titles = model.calls[-1][2]
-    assert titles[0].startswith('Expérience : ') and titles.index('Expérience préférée') > titles.index('Expérience : Développeur backend')
+    assert titles[0].startswith('Expérience : ') and 'Expérience préférée' not in titles
+
+
+def test_one_question_one_card(ask, model):
+    """« Quelles sont tes disponibilités ? » : la fiche Disponibilité seule, pas le lieu ni le contact en plus."""
+    card('Lieu', 'Je cherche en Bretagne, sur site ou en hybride.', 'lieu, Bretagne')
+    card('Contact', 'Écrivez-moi à mottelet.dev@proton.me.', 'contact, email')
+    model.text = 'Je suis disponible à partir de septembre 2026.'
+    ask('Quelles sont tes disponibilités ?')
+    assert model.calls[-1][2] == ['Disponibilité']
+
+
+def test_a_personal_question_without_match_still_reads_every_card(ask, model):
+    card('Loisirs', 'Je cuisine.', 'cuisine')
+    model.text = 'Je cuisine.'
+    ask('Que fais-tu le dimanche ?')
+    assert set(model.calls[-1][2]) == {'Disponibilité', 'Loisirs'}
+
+
+def test_experiences_are_in_chronological_order(ask, model):
+    from professional_portfolio_app.models import Experience
+    for date, title in [('2022-07-01', 'Vendeur'), ('2026-08-01', 'Développeur backend'), ('2025-08-01', 'Intégrateur IA')]:
+        Experience.objects.create(date=date, imageSrc='e.png', title=title, location='Paris', description=f'Mission {title}.')
+    model.text = 'Je suis développeur backend.'
+    ask('Parle-moi de ton expérience')
+    titles = [t for t in model.calls[-1][2] if t.startswith('Expérience : ')]
+    # « Web » (mai 2024) vient du jeu de données commun.
+    assert titles == ['Expérience : Développeur backend', 'Expérience : Intégrateur IA', 'Expérience : Web', 'Expérience : Vendeur']
+
+
+def test_answer_keeps_three_sentences():
+    text = 'Je suis disponible. Je vis en Bretagne. Écrivez-moi à mottelet.dev@proton.me. Mon site est https://mottelet.dev/.'
+    assert llm.clean(text, False) == 'Je suis disponible. Je vis en Bretagne. Écrivez-moi à mottelet.dev@proton.me.'
