@@ -34,7 +34,15 @@ export const metadata = {
   title: 'mottelet.dev',
   description: 'Bienvenue sur mon portfolio et CV numérique',
   manifest: '/manifest.json',
-  icons: { icon: '/favicon.ico', apple: '/logo192.png' },
+  // Logo du site partout : onglet, écran d'accueil d'un téléphone, appli installée (manifest.json).
+  icons: {
+    icon: [
+      { url: '/favicon.ico', sizes: '48x48' },
+      { url: '/logo.svg', type: 'image/svg+xml' },
+      { url: '/logo192.png', sizes: '192x192', type: 'image/png' },
+    ],
+    apple: '/apple-touch-icon.png',
+  },
 };
 
 export const viewport = { themeColor: '#000000' };
