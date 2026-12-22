@@ -9,6 +9,7 @@ import Captcha from '../components/popup/captcha';
 import Visits from '../components/visits';
 
 // Styles globaux, dans le même ordre que l'ancien front : certaines classes se surchargent.
+import '../components/pages/pages-style/roboto-font.css';
 import '../components/pages/pages-style/navbar.css';
 import '../components/pages/pages-style/search.css';
 import '../components/pages/buttons/toggle_button/toggleButton.css';
@@ -26,6 +27,7 @@ import '../components/pages/pages-style/project-page.css';
 import '../components/pages/pages-style/project-open-animation.css';
 import '../components/pages/pages-style/footer.css';
 import '../components/pages/pages-style/agent.css';
+import '../components/pages/pages-style/legal-notice.css';
 import '../components/popup/captcha.css';
 
 config.autoAddCss = false;

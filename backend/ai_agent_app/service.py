@@ -58,12 +58,13 @@ def answer(question, language, visitor, ip=None):
     options = AgentSettings.load()
     if not options.enabled:
         return fixed('disabled')
-    key = 'agent-history:' + hashlib.sha256(visitor.encode()).hexdigest()
+    # Par adresse IP, comme l'historique affiché : la conversation reprend après un rechargement de la page.
+    key = 'agent-history:' + hashlib.sha256((ip or visitor).encode()).hexdigest()
     history = cache.get(key, {'topic': '', 'exchanges': []})
     result, topic = decide(question, language, options, history)
     if topic:
         cache.set(key, {'topic': topic, 'exchanges': [*history['exchanges'], *([result.exchange] if result.exchange else [])][-HISTORY_LENGTH:]}, HISTORY_SECONDS)
-    AgentQuestion.objects.create(question=question[:300], answer=result.text, outcome=result.outcome, reason=result.reason[:120], language=language, ip=ip)
+    AgentQuestion.objects.create(question=question[:300], answer=result.text, outcome=result.outcome, reason=result.reason[:120], language=language, ip=ip, translations=result.texts)
     return result.texts
 
 

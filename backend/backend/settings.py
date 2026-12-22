@@ -237,6 +237,7 @@ REST_FRAMEWORK = {
         'visits': '60/min',
         'agent-minute': '8/min',
         'agent-day': '80/day',
+        'agent-history': '30/min',
     },
     'NUM_PROXIES': TRUSTED_PROXIES,
 }

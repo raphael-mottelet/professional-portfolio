@@ -466,3 +466,38 @@ def test_glossary_in_the_translation(translation):
     translation['I am a ZXQT0 developer in ZXQT1.'] = 'Je suis un développeur ZXQT0 en ZXQT1.'
     passages = [Passage('Profil', 'Développeur full-stack, IA.')]
     assert service.translate_checked('I am a full-stack developer in AI.', 'en', 'fr', passages) == 'Je suis un développeur full-stack en IA.'
+
+
+def test_history_is_kept_per_ip(ask, model, anonymous):
+    """Le visiteur retrouve ses échanges après un rechargement, même sans captcha ; une autre adresse ne voit rien."""
+    model.text = 'Je suis disponible en septembre 2026.'
+    ask('Bonjour')
+    ask('Es-tu disponible ?')
+    history = anonymous.get('/agent/history/').json()['history']
+    assert [row['question'] for row in history] == ['Bonjour', 'Es-tu disponible ?']
+    assert history[1]['answer'] == model.text and history[1]['translations']['fr'] == model.text and history[1]['language'] == 'fr'
+    other = anonymous.get('/agent/history/', REMOTE_ADDR='203.0.113.9').json()['history']
+    assert other == []
+
+
+def test_history_survives_a_new_captcha(ask, model, anonymous):
+    """La suite de la conversation est retrouvée par adresse IP, même avec un nouveau laissez-passer."""
+    model.text = 'Je suis disponible en septembre 2026.'
+    ask('Es-tu disponible ?')
+    service.answer('Et en quelle année ?', 'fr', 'autre-laissez-passer', '127.0.0.1')
+    assert model.calls[-1][1], 'la question précédente doit être transmise au modèle'
+
+
+def test_history_is_limited_and_follows_the_purge(anonymous):
+    AgentQuestion.objects.bulk_create([AgentQuestion(question=f'q{i}', answer='r', outcome='refused', language='fr', ip='127.0.0.1') for i in range(25)])
+    AgentQuestion.objects.create(question='dernière', answer='r', outcome='refused', language='en', ip='127.0.0.1')
+    history = anonymous.get('/agent/history/').json()['history']
+    assert len(history) == 20 and history[-1]['question'] == 'dernière'
+    # Une question d'avant l'ajout des traductions garde sa réponse d'origine.
+    assert history[-1]['translations'] == {'en': 'r'}
+    AgentQuestion.objects.all().delete()
+    assert anonymous.get('/agent/history/').json()['history'] == []
+
+
+def test_history_refuses_robots(client):
+    assert client.get('/agent/history/').status_code == 403

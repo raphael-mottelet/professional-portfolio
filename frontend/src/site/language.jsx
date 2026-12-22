@@ -24,6 +24,7 @@ const texts = {
     cvEnglish: 'English resume',
     filters: { label: 'Filtrer les projets', deployed: 'Déployé', git_repo: 'Repo Git', personal: 'Personnel', company: 'Entreprise', empty: 'Aucun projet ne correspond à ces filtres.' },
     rights: 'Tous droits réservés.',
+    legalNotice: 'Mentions légales et CGU',
     project: {
       close: 'Retour aux projets',
       github: 'Voir le code sur GitHub',
@@ -77,6 +78,7 @@ const texts = {
     cvEnglish: 'English resume',
     filters: { label: 'Filter projects', deployed: 'Deployed', git_repo: 'Git repo', personal: 'Personal', company: 'Company', empty: 'No project matches these filters.' },
     rights: 'All rights reserved.',
+    legalNotice: 'Legal notice and terms',
     project: {
       close: 'Back to projects',
       github: 'See the code on GitHub',

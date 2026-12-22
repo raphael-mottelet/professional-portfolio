@@ -72,6 +72,8 @@ class AgentQuestion(models.Model):
     language = models.CharField('langue', max_length=2)
     # Vide pour les questions enregistrées avant l'ajout de ce champ.
     ip = models.GenericIPAddressField('adresse IP', null=True, blank=True, db_index=True)
+    # Réponse dans les deux langues, pour que l'historique du visiteur suive le bouton de langue.
+    translations = models.JSONField('traductions', default=dict, blank=True)
 
     class Meta:
         ordering = ['-created']

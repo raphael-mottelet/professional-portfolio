@@ -80,8 +80,17 @@ Sans traduction installée, le modèle lit et répond dans la langue de la quest
 
 ## Mémoire de la conversation
 
-Les deux derniers échanges et le sujet en cours sont gardés **côté serveur**, 30 minutes, sous une clé tirée du
-jeton de captcha du visiteur. Le navigateur n'envoie que la question : il ne peut pas inventer un faux message de
+Les deux derniers échanges et le sujet en cours sont gardés **côté serveur**, 30 minutes, sous une clé tirée de
+l'adresse IP du visiteur : la conversation reprend après un rechargement ou dans un nouvel onglet. Le navigateur n'envoie que la question : il ne peut pas inventer un faux message de
 l'agent pour influencer la suite.
 
 Une question sans sujet (« Et en quelle année ? ») reprend le sujet précédent.
+
+## Historique affiché au visiteur
+
+À l'ouverture de l'agent, le site demande `GET /ask/history` (relayé vers `/agent/history/`) : les 20 derniers échanges
+enregistrés au journal pour la même adresse IP, dans l'ordre, avec leurs deux langues (champ `translations`). Ils
+disparaissent avec le journal. Pas de captcha pour les lire : on ne voit que ceux de sa propre adresse.
+
+Limite assumée : des personnes derrière la même adresse IP (entreprise, wifi public) voient les échanges des unes et
+des autres. La page `/mentions-legales` le signale.
