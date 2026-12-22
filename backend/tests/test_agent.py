@@ -275,7 +275,9 @@ def test_projects_come_before_a_degree_about_project_management(ask, model, item
     items['education'].description = 'Gestion de projet'
     items['education'].save()
     ask('Quels sont tes projets ?')
-    assert model.calls[0][2][0] == 'Projet : Jeu'
+    # Les fiches de contexte passent en tête ; parmi le contenu du site, les projets d'abord.
+    site = [title for title in model.calls[0][2] if title != 'Disponibilité']
+    assert site[0] == 'Projet : Jeu'
 
 
 # --- La table de contexte est prioritaire
@@ -501,3 +503,45 @@ def test_history_is_limited_and_follows_the_purge(anonymous):
 
 def test_history_refuses_robots(client):
     assert client.get('/agent/history/').status_code == 403
+
+
+def test_own_answers_come_first_and_apart(server):
+    """Une fiche écrite par Raphaël passe avant le contenu du site, dans une partie à elle."""
+    site = Passage('Expérience : Développeur backend', 'DGFIP, 2026.')
+    own = Passage('Expérience préférée', 'My favourite experience is BNBXTECH.', own=True)
+    server.content = 'BNBXTECH.'
+    llm.ask('Favourite?', [], [own, site], 'en')
+    notes = server.received['messages'][0]['content'].split('<notes>\n')[1]
+    assert notes.index("# RAPHAËL'S OWN ANSWERS") < notes.index('BNBXTECH') < notes.index('# FROM HIS WEBSITE') < notes.index('DGFIP')
+    llm.ask('Préférée ?', [], [site], 'fr')
+    notes = server.received['messages'][0]['content'].split('<notes>\n')[1]
+    assert 'RÉPONSES DE RAPHAËL' not in notes and notes.startswith('# CONTENU DE SON SITE')
+    # Une fiche qui ne répond pas à la question vient après le site, dans une troisième partie.
+    other = Passage('Disponibilité', 'Available now.', own=True)
+    llm.ask('Latest?', [], [site, other], 'en')
+    notes = server.received['messages'][0]['content'].split('<notes>\n')[1]
+    assert notes.startswith('# FROM HIS WEBSITE') and notes.index('DGFIP') < notes.index('# OTHER NOTES FROM RAPHAËL') < notes.index('Available now.')
+
+
+def test_favourite_card_wins_over_the_site(ask, model):
+    """Cas réel : « expérience préférée » trouvait la fiche, mais aussi trois expériences du site, mises avant elle."""
+    from professional_portfolio_app.models import Experience
+    Experience.objects.create(date='2026-08-01', imageSrc='e.png', title='Développeur backend', location='Paris', description='Contrôle qualité sur une API de la DGFIP.')
+    card('Expérience préférée', 'Mon expérience préférée est BNBXTECH, car les missions étaient très variées.', 'préférée, favorite, meilleure')
+    model.text = 'Mon expérience préférée est BNBXTECH.'
+    assert ask('quelle est ton expérience prefere')[0] == model.text
+    titles = model.calls[-1][2]
+    own_titles = list(AgentContext.objects.values_list('title', flat=True))
+    first_site = next(i for i, title in enumerate(titles) if title not in own_titles)
+    assert titles.index('Expérience préférée') < first_site and all(t in own_titles for t in titles[:first_site])
+
+
+def test_latest_experience_is_not_answered_by_the_favourite_card(ask, model):
+    """« expérience » seul ne retient pas la fiche « Expérience préférée » : elle passe après le site."""
+    from professional_portfolio_app.models import Experience
+    Experience.objects.create(date='2026-08-01', imageSrc='e.png', title='Développeur backend', location='Paris', description='Contrôle qualité sur une API de la DGFIP.')
+    card('Expérience préférée', 'Mon expérience préférée est BNBXTECH.', 'préférée, favorite')
+    model.text = 'Ma dernière expérience est à la DGFIP, en 2026.'
+    ask('Quelle est ta dernière expérience ?')
+    titles = model.calls[-1][2]
+    assert titles[0].startswith('Expérience : ') and titles.index('Expérience préférée') > titles.index('Expérience : Développeur backend')

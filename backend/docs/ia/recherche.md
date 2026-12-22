@@ -38,6 +38,14 @@ Pour chaque mot de la question :
   le texte ;
 - **contenu du site** : 4 points si le mot désigne la rubrique (« projet » → Projets), plus la rareté du mot.
 
+Deux exceptions pour les fiches de contexte :
+
+- **précisions** (`SPECIFIERS` : préférée, meilleure, dernière, première…) : ces mots ne comptent pas dans la
+  couverture, mais une fiche qui les a dans son sujet ou ses mots-clés gagne 10 points quand la question les emploie.
+  « Quelle est ton expérience préférée ? » trouve la fiche « Expérience préférée ».
+- **noms de rubrique** (« expérience », « projet », « travailler »…) : ils ne retiennent pas une fiche précisée si la
+  question ne reprend pas sa précision. « Quelle est ta dernière expérience ? » ne trouve pas « Expérience préférée ».
+
 La rareté vaut `2 × log(1 + nombre de passages / passages qui contiennent le mot)` : un mot présent partout compte peu.
 
 Les fiches de contexte et le contenu du site sont classés **séparément**, pour qu'aucune source n'écarte l'autre.
@@ -56,12 +64,24 @@ Dans chacune, on garde les passages qui atteignent la moitié du meilleur score,
 
 ## Notes envoyées (`complete`)
 
-Les passages trouvés, dans la langue du modèle, puis le reste des fiches de contexte, tant que le total reste sous
-**4 500 caractères** (`MAX_CONTEXT`). Le modèle lit vite, et la fenêtre de 4 096 tokens n'est pas dépassée.
+Trois parties, dans cet ordre, tant que le total reste sous **4 500 caractères** (`MAX_CONTEXT`) :
+
+1. **Réponses de Raphaël** : les fiches de contexte trouvées ;
+2. **Contenu de son site** : les passages du site trouvés ;
+3. **Autres notes de Raphaël** : le reste des fiches de contexte.
+
+Les règles demandent au modèle de répondre à partir de la première partie seule quand elle couvre la question. Sans
+cet ordre, une fiche « Expérience préférée : BNBXTECH » arrivait après trois expériences du site, et le petit modèle
+répondait avec la plus récente. Le modèle lit vite, et la fenêtre de 4 096 tokens n'est pas dépassée.
 
 ## Écrire de bonnes fiches de contexte
 
-- **un sujet par fiche** : « Disponibilité », « Langues », « Objectifs » ;
+- **un sujet par fiche** : « Disponibilité », « Langues », « Objectifs ». Une seule grande fiche est découpée tous les
+  700 caractères, au milieu des sujets ;
+- **des faits, pas des consignes** : pas de « RULES », d'exemples « User: / Answer: » ni de « parle de Raphaël à la
+  troisième personne ». Les règles sont dans `llm.py` ; une consigne dans une fiche les contredit et embrouille le modèle ;
+- **pas de trous** : un « [rôle, dates, tâches] » laissé à remplir pousse le modèle à combler avec autre chose ;
+- **à la première personne**, comme les réponses de l'agent ;
 - phrases simples, à la première personne, faits vérifiables ;
 - **mots-clés** : les autres mots qu'un visiteur emploierait, en français et en anglais
   (`disponible, start, notice, préavis`) ;
